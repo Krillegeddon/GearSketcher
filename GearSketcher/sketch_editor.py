@@ -76,12 +76,13 @@ def refresh_icons():
             identifier = 'GearSketcher.edit.'+uuid.uuid4().hex
             group.id = identifier
             group.name = 'Edit '+metadata['name']
-            group.isChildrenSelectable = False
-            group.isSelectable = True
+            group.isChildrenSelectable = True
+            group.isSelectable = False
             icon = group.addPointSet(coords,[],
                 adsk.fusion.CustomGraphicsPointTypes.UserDefinedCustomGraphicsPointType,image)
             if not icon:
                 raise RuntimeError('Fusion could not display a GearSketcher edit icon.')
+            icon.isSelectable = True
             icon.id = identifier
             icon.name = group.name
             icon.depthPriority = 100
@@ -115,6 +116,72 @@ class Idle(adsk.core.CustomEventHandler):
             _log()
 
 
+def _target_for_entity(entity,anchors_only=False):
+    """Resolve typed graphics/parents or a tagged sketch reference under an icon.
+
+    Selection.entity is a Base in the API. Do not assume the Python wrapper
+    exposes the derived graphics id without a cast.
+    """
+    if entity is None:
+        return None
+    candidates = [entity]
+    for name in ('CustomGraphicsGroup','CustomGraphicsPointSet','SketchPoint','SketchCurve'):
+        cls = getattr(adsk.fusion,name,None)
+        if cls:
+            typed = cls.cast(entity)
+            if typed:
+                candidates.append(typed)
+    for candidate in candidates:
+        for _ in range(3):
+            identifier = getattr(candidate,'id','')
+            if identifier in _icons:
+                return _icons[identifier]
+            candidate = getattr(candidate,'parent',None)
+            if not candidate:
+                break
+    app = adsk.core.Application.get()
+    sketch = adsk.fusion.Sketch.cast(app.activeEditObject)
+    entity = next((c for c in candidates if getattr(c,'parentSketch',None) is not None),entity)
+    parent = getattr(entity,'parentSketch',None)
+    native_sketch = getattr(sketch,'nativeObject',None) or sketch
+    native_parent = getattr(parent,'nativeObject',None) or parent
+    attributes = getattr(entity,'attributes',None)
+    if not sketch or native_parent != native_sketch:
+        return None
+    allowed = {m['prefix'] for m in objects(sketch)}
+    tagged = (attributes.itemsByGroup('GearSketcher') or []) if attributes else []
+    for attr in tagged:
+        if attr.name not in allowed:
+            continue
+        if anchors_only:
+            if attr.value not in ('center','rack-start'):
+                continue
+            if not any(target == (sketch,attr.name) for target in _icons.values()):
+                continue
+        return sketch,attr.name
+    # Fusion may pick a coincident endpoint rather than the tagged start point
+    # underneath the image. It still represents a click at the visible handle.
+    cls = getattr(adsk.fusion,'SketchPoint',None)
+    point = cls.cast(entity) if cls else None
+    if point:
+        for target in _icons.values():
+            if target[0] != sketch:
+                continue
+            metadata = load_object(sketch,target[1])
+            anchor = resolve(adsk.fusion.Design.cast(app.activeProduct),sketch,metadata['anchorToken'])
+            p,a = point.geometry,anchor.geometry
+            if (p.x-a.x)**2+(p.y-a.y)**2+(p.z-a.z)**2 <= 1e-12:
+                return target
+    return None
+
+
+def _selection_target(selections,anchors_only=False):
+    if len(selections) != 1:
+        return None
+    entity = getattr(selections[0],'entity',selections[0])
+    return _target_for_entity(entity,anchors_only)
+
+
 class SelectionChanged(adsk.core.ActiveSelectionEventHandler):
     def notify(self,args):
         global _pending
@@ -122,14 +189,15 @@ class SelectionChanged(adsk.core.ActiveSelectionEventHandler):
             return
         try:
             app = adsk.core.Application.get()
-            selections = app.userInterface.activeSelections
-            if selections.count != 1:
-                return
-            entity = selections.item(0).entity
-            target = _icons.get(getattr(entity,'id',''))
+            # Use the event snapshot; the global selection can be cleared again
+            # as the native sketch Select command transitions between states.
+            current = getattr(args,'currentSelection',None)
+            if current is None:
+                active = app.userInterface.activeSelections
+                current = [active.item(i) for i in range(active.count)]
+            target = _selection_target(current,anchors_only=True)
             if target:
                 _pending = target
-                # Queue the edit after the Select event, avoiding nested UI edits.
                 app.fireCustomEvent(EVENT_ID,'edit')
         except Exception:
             _log()
@@ -155,13 +223,21 @@ class Session:
         if not self.available:
             raise ValueError('No sketch-local GearSketcher objects in this sketch. Create a new object with this experimental version first.')
         inputs = command.commandInputs
-        self.chooser = inputs.addDropDownCommandInput('object','Object',adsk.core.DropDownStyles.TextListDropDownStyle)
+        command.setDialogInitialSize(410,560)
+        self.chooser = inputs.addDropDownCommandInput('object',f'Object ({len(self.available)})',adsk.core.DropDownStyles.TextListDropDownStyle)
+        self.chooser.tooltip = 'Choose the cogwheel, rack, belt or internal gear to edit.'
         for i,metadata in enumerate(self.available):
             selected = metadata['prefix'] == preferred if preferred else i == 0
             self.chooser.listItems.add(metadata['name']+' — '+_LABELS[metadata['kind']],selected)
-        inputs.addTextBoxCommandInput('localInfo','','Experimental · Inputs belong to this sketch.\nOriginal geometry and references are retained.',2,True)
+        self.pick = inputs.addSelectionInput('pickObject','Pick Object','Select a cog icon, its centre/start point, or tagged GearSketcher geometry')
+        for selection_filter in ('CustomGraphics','SketchPoints','SketchCurves'):
+            self.pick.addSelectionFilter(selection_filter)
+        self.pick.setSelectionLimits(0,1)
+        inputs.addTextBoxCommandInput('localInfo','','Choose an object above or pick its cog icon in the sketch.\nInputs belong to this sketch.',2,True)
         self.status = inputs.addTextBoxCommandInput('editStatus','','',3,True)
         self.load_fields()
+        _connect(command.preSelect,PreSelect(self),self.handlers)
+        _connect(command.select,Picked(self),self.handlers)
         _connect(command.inputChanged,InputChanged(self),self.handlers)
         _connect(command.validateInputs,Validate(self),self.handlers)
         _connect(command.execute,Execute(self),self.handlers)
@@ -173,18 +249,34 @@ class Session:
             raise ValueError('Select an object.')
         return load_object(self.sketch,self.available[selected.index]['prefix'])
 
+    def choose(self,prefix):
+        for i,metadata in enumerate(self.available):
+            if metadata['prefix'] == prefix:
+                self.loading = True
+                try:
+                    self.chooser.listItems.item(i).isSelected = True
+                finally:
+                    self.loading = False
+                self.load_fields()
+                return
+        raise ValueError('The selected object is no longer available.')
+
     def load_fields(self):
         self.loading = True
         try:
-            for entry in self.entries.values():
-                entry.deleteMe()
-            self.entries.clear()
             metadata = self.current()
             _,expressions = read_inputs(self.design,self.sketch,metadata)
-            for key,record in metadata['inputRecords'].items():
-                label,unit = _FIELDS[key]
-                self.entries[key] = self.command.commandInputs.addValueInput('edit_'+key,label,unit,
-                    adsk.core.ValueInput.createByString(expressions[key]))
+            # Fusion can reject deleting and recreating identical input ids in
+            # inputChanged. Create each field once and only switch visibility.
+            for key,entry in self.entries.items():
+                entry.isVisible = key in metadata['inputRecords']
+            for key in metadata['inputRecords']:
+                if key in self.entries:
+                    self.entries[key].expression = expressions[key]
+                else:
+                    label,unit = _FIELDS[key]
+                    self.entries[key] = self.command.commandInputs.addValueInput('edit_'+key,label,unit,
+                        adsk.core.ValueInput.createByString(expressions[key]))
             self.validate()
         finally:
             self.loading = False
@@ -192,7 +284,8 @@ class Session:
     def read(self):
         metadata = self.current()
         values,expressions = {},{}
-        for key,entry in self.entries.items():
+        for key in metadata['inputRecords']:
+            entry = self.entries[key]
             unit = _FIELDS[key][1]
             units = self.design.unitsManager
             if not entry.isValidExpression or not units.isValidExpression(entry.expression,unit):
@@ -222,6 +315,36 @@ class Session:
         return False
 
 
+class PreSelect(adsk.core.SelectionEventHandler):
+    def __init__(self,session):
+        super().__init__()
+        self.session = session
+
+    def notify(self,args):
+        try:
+            args.isSelectable = _target_for_entity(args.selection.entity) is not None
+        except Exception:
+            args.isSelectable = False
+            _log()
+
+
+class Picked(adsk.core.SelectionEventHandler):
+    def __init__(self,session):
+        super().__init__()
+        self.session = session
+
+    def notify(self,args):
+        if self.session.loading:
+            return
+        try:
+            target = _target_for_entity(args.selection.entity)
+            if target and target[0] == self.session.sketch:
+                self.session.choose(target[1])
+                self.session.pick.clearSelection()
+        except Exception:
+            _log()
+
+
 class InputChanged(adsk.core.InputChangedEventHandler):
     def __init__(self,session):
         super().__init__()
@@ -233,6 +356,8 @@ class InputChanged(adsk.core.InputChangedEventHandler):
         try:
             if args.input and args.input.id == 'object':
                 self.session.load_fields()
+            elif args.input and args.input.id.startswith('edit_'):
+                self.session.validate()
         except Exception:
             _log()
 
@@ -287,6 +412,9 @@ class Created(adsk.core.CommandCreatedEventHandler):
                 raise ValueError('Start editing a sketch before editing a GearSketcher object.')
             if design.designType != adsk.fusion.DesignTypes.ParametricDesignType:
                 raise ValueError('Enable Capture Design History to edit a GearSketcher object.')
+            if not target:
+                active = app.userInterface.activeSelections
+                target = _selection_target([active.item(i) for i in range(active.count)])
             preferred = target[1] if target and target[0] == sketch else None
             _sessions.append(Session(args.command,sketch,design,preferred))
         except Exception as error:

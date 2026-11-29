@@ -1,6 +1,6 @@
 # GearSketcher
 
-**Experiment 0.10 — sketch-local editor**, på branch `experiment/sketch-local-editor`. Nya objekt lagrar inmatningarna som sketchmått och får en klickbar blå kuggsymbol. Inga User Parameters skapas av Create-kommandona. [Prova experimentet och läs begränsningarna](docs/sketch-local-editor.md). Äldre objekt konverteras inte automatiskt.
+**Experiment 0.10.1 — sketch-local editor**, på branch `experiment/sketch-local-editor`. Nya objekt lagrar inmatningarna som sketchmått och får en klickbar blå kuggsymbol. Inga User Parameters skapas av Create-kommandona. [Prova experimentet och läs begränsningarna](docs/sketch-local-editor.md). Äldre objekt konverteras inte automatiskt.
 
 Ett Python-add-in för Autodesk Fusion med fyra kommandon i en aktiv **2D-sketch**:
 
@@ -86,7 +86,7 @@ Den här modellen kräver tandtoppar utanför baskretsen: vid 20° minst **34 t�
 
 ## Ändra efteråt
 
-För nya objekt i experiment 0.10: redigera sketchen och klicka på den blå kuggsymbolen vid objektets mittpunkt (Start Point för Rack). Ändra inmatningarna i dialogen och tryck OK. **Create → Edit GearSketcher Object** är reservvägen och innehåller en lista över de nya objekten i aktiv sketch. Namn och ursprungliga referenser behålls under redigering.
+För nya objekt i experiment 0.10: redigera sketchen och klicka på den blå kuggsymbolen vid objektets mittpunkt (Start Point för Rack). Ändra inmatningarna i dialogen och tryck OK. **Create → Edit GearSketcher Object** är reservvägen och innehåller en lista över de nya objekten i aktiv sketch. Välj rätt objekt i **Object** eller klicka **Pick Object** och välj dess symbol eller mitt-/startpunkt i sketchen. Namn och ursprungliga referenser behålls under redigering.
 
 Värdena lagras i vanliga sketchmått, medan metadata och källuttryck sparas i sketchens attribut. Geometrin uppdateras av native dimensioner och mönster; konturen raderas inte eller återskapas. Inga User Parameters skapas. Modellparametrarna finns fortfarande under sketchen i Fusions parameterdialog. Extra construction-cirklar bär inmatningsmåtten och ska inte raderas.
 

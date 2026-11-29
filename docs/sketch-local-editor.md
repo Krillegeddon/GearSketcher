@@ -67,3 +67,18 @@ Manuell provning i Fusion:
 8. Öppna ett äldre 0.9-dokument: dess User Parameters och geometri ska vara oförändrade.
 
 Experimentet lämnas separat från main för provkörning före eventuell publicering.
+
+## Korrigering 0.10.1: urval och flera objekt
+
+Användaren provade 0.10 med Cogwheel och Rack i samma sketch. Ikonerna syntes, men klick öppnade inte editorn. Menykommandot visade första objektets fält. Version 0.10.1 ändrar följande utan att ändra lagringsformatet:
+
+- Själva bildpunkten är valbar, i stället för att bara dess grafikgrupp är det.
+- Klickhanteringen läser urvalshändelsens currentSelection och typkonverterar grafikens Base-wrapper före ID-uppslagning. En grafiks förälder kan också identifiera handtaget.
+- Om Fusion väljer ankarpunkten under symbolen identifieras dess GearSketcher-attribut. En sammanfallande SketchPoint vid samma synliga handtag kan också identifieras, exempelvis ett linjeändpunkt vid rackens start.
+- Menykommandot tar hänsyn till redan vald märkt geometri. Objektlistan visar antal objekt och dialogen är bredare.
+- Dialogen har dessutom **Pick Object** för att välja en symbol, mitt-/startpunkt eller märkt geometri medan dialogen är öppen. activeSelectionChanged gäller bara det vanliga Select-kommandot; ett öppet editorkommando behöver egna preSelect/select-händelser.
+- Byte mellan objekttyper återanvänder inmatningsfälten och växlar synlighet. Fält-ID:n raderas och återskapas inte i inputChanged. Dolda fält skickas inte till fel objekttyp, till exempel fillet till en Rack.
+
+Kugghjulet är fortfarande standardvalet om det står först i listan och ingen geometri har valts. Välj kuggstången i **Object (2)** eller med **Pick Object** för att redigera den. Vanliga geometrival utanför ett handtag ska inte automatiskt öppna editorn.
+
+Regressionstester täcker Base-wrapper, händelsesnapshot, ankarpunkt/linjeändpunkt under ikonen, byte mellan samtliga fyra typer utan dubbla fält-ID:n samt att ett rackval i dialogen också blir målet när OK trycks. Grafisk träfftestning och interaktionen behöver fortsatt provas i Fusion. Befintliga 0.10-objekt kan användas utan att skapas om.

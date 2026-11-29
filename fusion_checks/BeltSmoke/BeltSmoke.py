@@ -36,7 +36,7 @@ def run(context):
         sketch.name = 'Sketched Belt integration check'
         center = sketch.sketchPoints.add(adsk.core.Point3D.create(1,2,0))
         initial = (64,.1,.015,math.radians(20),0,.2)
-        prefix = create_belt(design,sketch,center,initial,{},'DriveBelt')
+        prefix = create_belt(design,sketch,center,initial,{},'DriveBelt',local_inputs=False)
         parameters = [design.userParameters.itemByName(prefix+'_'+key) for key in BELT_INPUT_KEYS]
         if len([p for p in design.userParameters if p.name.startswith(prefix+'_')]) != 6:
             raise AssertionError('Expected exactly six belt User Parameters.')

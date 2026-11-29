@@ -4,12 +4,11 @@ import json
 import adsk.core
 import adsk.fusion
 
-from .geometry import InlineExpressions
-from .fusion_backend import create_input_parameters,ATTRIBUTE_GROUP
+from .fusion_backend import prepare_inputs,ATTRIBUTE_GROUP
 from .naming import validate_gear_name
 
 
-def create_ring(design,sketch,center,values,expressions,name,*,builder,input_keys,kind,profile):
+def create_ring(design,sketch,center,values,expressions,name,*,builder,input_keys,kind,profile,local_inputs=True):
     if design.designType != adsk.fusion.DesignTypes.ParametricDesignType:
         raise ValueError('Enable Capture Design History before creating an annular sketch.')
     if center.parentSketch != sketch or abs(center.geometry.z) > 1e-6:
@@ -18,8 +17,7 @@ def create_ring(design,sketch,center,values,expressions,name,*,builder,input_key
         raise ValueError('This Fusion version does not support circular sketch patterns through the API.')
     prefix = validate_gear_name(name,(p.name for p in design.allParameters))
     shape = builder(values,prefix)
-    create_input_parameters(design,shape,expressions,input_keys=input_keys)
-    compiler = InlineExpressions(shape.parameters,[shape.name(k) for k in input_keys])
+    compiler,records = prepare_inputs(design,sketch,center,shape,expressions,input_keys,local_inputs)
     origin = center.geometry
     dimensions = sketch.sketchDimensions
     points = {}
@@ -54,7 +52,7 @@ def create_ring(design,sketch,center,values,expressions,name,*,builder,input_key
             for a,b in zip(seed_points,seed_points[1:])]
     constraints = sketch.geometricConstraints
     pattern = constraints.createCircularPatternInput(seed,center)
-    pattern.quantity = adsk.core.ValueInput.createByString(shape.name('teeth'))
+    pattern.quantity = adsk.core.ValueInput.createByString(compiler.expression(shape.name('teeth')))
     pattern.totalAngle = adsk.core.ValueInput.createByString('360 deg')
     if not constraints.addCircularPattern(pattern):
         raise RuntimeError('Fusion could not create the circular tooth pattern.')
@@ -74,6 +72,8 @@ def create_ring(design,sketch,center,values,expressions,name,*,builder,input_key
                 'profile':profile,'backlashConvention':('pitch-circle-tooth-thinning-per-internal-gear'
                     if kind == 'internal-gear' else 'pitch-line-tooth-thinning-per-belt'),
                 'thicknessConvention':'radial-material-outside-root-circle'}
+    from .sketch_storage import attach_storage
+    attach_storage(metadata,records,center)
     sketch.attributes.add(ATTRIBUTE_GROUP,prefix,json.dumps(metadata))
     center.attributes.add(ATTRIBUTE_GROUP,prefix,'center')
     seed[0].attributes.add(ATTRIBUTE_GROUP,prefix,'belt-master-tooth' if kind == 'belt' else 'internal-gear-master-tooth')

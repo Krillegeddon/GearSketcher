@@ -7,9 +7,8 @@ from contextlib import contextmanager
 import adsk.core
 import adsk.fusion
 
-from .geometry import InlineExpressions
 from .naming import validate_gear_name
-from .fusion_backend import ATTRIBUTE_GROUP, create_input_parameters
+from .fusion_backend import ATTRIBUTE_GROUP, prepare_inputs
 from .rack_geometry import rack_frame, build_rack_from_inputs,RACK_INPUT_KEYS
 from .constraint_graph import connected,apply_coincidence,optional_items
 
@@ -72,7 +71,7 @@ def _perpendicular(constraints,line,reference):
     constraints.addPerpendicular(line,reference)
 
 
-def create_rack(design,sketch,pitch_line,start,back,values,expressions,name):
+def create_rack(design,sketch,pitch_line,start,back,values,expressions,name,*,local_inputs=True):
     """Run in an execute transaction; no source line's construction flag changes."""
     if design.designType != adsk.fusion.DesignTypes.ParametricDesignType:
         raise ValueError("Enable Capture Design History before creating a rack.")
@@ -81,8 +80,7 @@ def create_rack(design,sketch,pitch_line,start,back,values,expressions,name):
     prefix = validate_gear_name(name,(p.name for p in design.allParameters))
     frame = read_references(sketch,pitch_line,start,back)
     rack = build_rack_from_inputs(values,frame.back_height,prefix)
-    create_input_parameters(design,rack,expressions,input_keys=RACK_INPUT_KEYS)
-    compiler = InlineExpressions(rack.parameters,[rack.name(key) for key in RACK_INPUT_KEYS])
+    compiler,records = prepare_inputs(design,sketch,start,rack,expressions,RACK_INPUT_KEYS,local_inputs)
     constraints = sketch.geometricConstraints
     dimensions = sketch.sketchDimensions
     lines = sketch.sketchCurves.sketchLines
@@ -185,7 +183,7 @@ def create_rack(design,sketch,pitch_line,start,back,values,expressions,name):
     pattern_input = constraints.createRectangularPatternInput(
         seed,adsk.fusion.PatternDistanceType.SpacingPatternDistanceType)
     pattern_input.directionOneEntity = guide
-    pattern_input.quantityOne = adsk.core.ValueInput.createByString(rack.name("teeth"))
+    pattern_input.quantityOne = adsk.core.ValueInput.createByString(compiler.expression(rack.name("teeth")))
     pattern_input.distanceOne = adsk.core.ValueInput.createByString(compiler.expression(rack.name("linear_pitch")))
     pattern_input.quantityTwo = adsk.core.ValueInput.createByString("1")
     with _operation("creating the rectangular tooth pattern"):
@@ -199,6 +197,8 @@ def create_rack(design,sketch,pitch_line,start,back,values,expressions,name):
                 "backReference":"construction-rail-through-back-point","backlashConvention":"pitch-line-tooth-thinning-per-rack",
                 "startConvention":"first-rising-flank-pitch-crossing",
                 "directionAtCreation":{"travel":frame.travel,"toothSide":frame.tooth_side}}
+    from .sketch_storage import attach_storage
+    attach_storage(metadata,records,start,{"pitch_line":pitch_line,"start":start,"back":back})
     sketch.attributes.add(ATTRIBUTE_GROUP,prefix,json.dumps(metadata))
     pitch_line.attributes.add(ATTRIBUTE_GROUP,prefix,"rack-pitch-line")
     start.attributes.add(ATTRIBUTE_GROUP,prefix,"rack-start")

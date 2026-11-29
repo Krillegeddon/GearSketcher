@@ -1,0 +1,9 @@
+{
+  "autodeskProduct": "Fusion",
+  "type": "script",
+  "author": "GearSketcher",
+  "description": {"": "Experimental sketch-local inputs: four profiles, zero User Parameters and downstream Extrudes."},
+  "version": "0.10.0",
+  "supportedOS": "windows|mac",
+  "editEnabled": true
+}

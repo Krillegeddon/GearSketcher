@@ -63,7 +63,7 @@ def run(context):
             initial = (3,.1,math.radians(20),.005)
             prefix = create_rack(design,sketch,line,start,back,initial,
                 {"teeth":"3","module":"1 mm","pressure_angle":"20 deg","backlash":"0.05 mm"},
-                f"RackTest{index+1}")
+                f"RackTest{index+1}",local_inputs=False)
             if len([p for p in design.userParameters if p.name.startswith(prefix+"_")]) != 4:
                 raise AssertionError("A rack must create exactly four User Parameters.")
             if design.userParameters.itemByName(prefix+"_fillet"):

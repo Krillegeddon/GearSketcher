@@ -1,5 +1,7 @@
 # GearSketcher
 
+**Experiment 0.10.1 — sketch-local editor**, på branch `experiment/sketch-local-editor`. Nya objekt lagrar inmatningarna som sketchmått och får en klickbar blå kuggsymbol. Inga User Parameters skapas av Create-kommandona. [Prova experimentet och läs begränsningarna](docs/sketch-local-editor.md). Äldre objekt konverteras inte automatiskt.
+
 Ett Python-add-in för Autodesk Fusion med fyra kommandon i en aktiv **2D-sketch**:
 
 - **Create → Sketched Cogwheel** – kugghjul från en centrumpunkt.
@@ -50,7 +52,7 @@ För en horisontell pitch-linje betyder en Back Point till höger om startpunkte
 
 Avståndet från Back Point till pitch-linjen bestämmer baksidans läge. Det måste vara större än **1,25 × Module** så att det finns material bakom tandrötterna. Punktens läge längs linjen bestämmer bara riktningen, inte rackens längd. En tanddelning är `π × Module`; antal tänder styr ett native linjärt sketchmönster. Tre normala linjer sluter baksida och ändar. Användarens ursprungliga linjer behåller sin construction-status. En normal pitch-linje kan därför dela upp profilen; användaren väljer själv vilka linjer som ska vara construction.
 
-Kuggstången får **fyra User Parameters**: `MyRack_teeth`, `MyRack_module`, `MyRack_pressure_angle` och `MyRack_backlash`. Höjden får ingen extra User Parameter: en construction-linje genom Back Point styr baksidans två hörn direkt. Genererade hjälplinjer är construction geometry. Flanker och rothörn består av raka linjer. Backlash är tandförtunning längs pitch-linjen för just kuggstången. Befintliga rackar ändras inte automatiskt; den förenklade geometrin gäller nyskapade rackar.
+Kuggstångens fyra inmatningar lagras i experimentet som modellmått i sketchen och redigeras via kuggsymbolen. Höjden får ingen extra User Parameter: en construction-linje genom Back Point styr baksidans två hörn direkt. Genererade hjälplinjer är construction geometry. Flanker och rothörn består av raka linjer. Backlash är tandförtunning längs pitch-linjen för just kuggstången. Befintliga rackar ändras inte automatiskt; den förenklade geometrin gäller nyskapade rackar.
 
 Riktning och tandsida väljs vid skapandet. Referensernas vanliga rörelse och höjdändring är avsedda att följas av native constraints; att dra Back Point över pitch-linjen eller över startpunktens tvärriktning för att automatiskt vända en redan skapad rack stöds inte i denna version.
 
@@ -66,7 +68,7 @@ Tandprofilen utgår från en metrisk kuggstång som böjs runt delningslinjen. A
 
 Detta är en egen utskrivbar profil, inte GT2, HTD eller ett invändigt evolventkugghjul. Böjningen antar att delningslinjen behåller sin längd. TPU-materialets töjning, neutralaxel, utskriftstoleranser och verklig passning mot våra förenklade kugghjul modelleras inte; prova en utskrift innan dimensionerna används i en större konstruktion.
 
-Sex User Parameters sparas med det valda namnet: `_teeth`, `_module`, `_fillet`, `_pressure_angle`, `_backlash` och `_back_thickness`. Härledda värden blir dimensionuttryck. Ett native cirkulärt sketchmönster och vanliga mått uppdaterar geometrin utan att add-in:et behöver rita om den. Använd gärna en egen sketch för varje rem för bättre skapandetid.
+De sex inmatningarna lagras i experimentet som modellmått i sketchen, utan User Parameters. Härledda värden blir dimensionuttryck. Ett native cirkulärt sketchmönster och vanliga mått uppdaterar geometrin utan att add-in:et behöver rita om den. Använd gärna en egen sketch för varje rem för bättre skapandetid.
 
 ![Matematisk remförhandsvisning, inte en Fusion-skärmbild](docs/belt-preview.svg)
 
@@ -74,7 +76,7 @@ Sex User Parameters sparas med det valda namnet: `_teeth`, `_module`, `_fillet`,
 
 Från version **0.9** finns **Create → Sketched Internal Gear** för en stel kuggkrans. Välj en mittpunkt i aktiv sketch och ange **Name**, **Number Of Teeth**, **Module**, **Root Fillet Radius**, **Pressure Angle**, **Backlash** och **Back Thickness**. Standard är 64 tänder, modul 1 mm, rotradie 0,15 mm, tryckvinkel 20°, backlash 0 mm och baksidestjocklek 2 mm. **Pitch Diameter** visas som information.
 
-Här används invändiga evolventflanker; Belt behåller sin böjda kuggstångsprofil. **Back Thickness** är radiell materialtjocklek utanför tandrötterna. Välj ringområdet mellan tandkonturen och yttercirkeln när du extruderar. Sex User Parameters med samma suffix som Belt gör värdena redigerbara efteråt.
+Här används invändiga evolventflanker; Belt behåller sin böjda kuggstångsprofil. **Back Thickness** är radiell materialtjocklek utanför tandrötterna. Välj ringområdet mellan tandkonturen och yttercirkeln när du extruderar. Sex sketchägda inmatningsmått gör värdena redigerbara efteråt via kuggsymbolen.
 
 Använd samma modul och tryckvinkel som det utvändiga kugghjulet. Nominellt centrumavstånd är `(kransens delningsdiameter − kugghjulets delningsdiameter) / 2`. Exempel: modul 1 mm, 64 tänder i kransen och 24 i kugghjulet ger 20 mm centrumavstånd. Kransen och kugghjulet har alltså olika mittpunkter.
 
@@ -84,25 +86,13 @@ Den här modellen kräver tandtoppar utanför baskretsen: vid 20° minst **34 t�
 
 ## Ändra efteråt
 
-Öppna **Change Parameters** och välj Favorites. Namnet du anger används som parameterprefix. Med namnet `RockerGear` får du:
+För nya objekt i experiment 0.10: redigera sketchen och klicka på den blå kuggsymbolen vid objektets mittpunkt (Start Point för Rack). Ändra inmatningarna i dialogen och tryck OK. **Create → Edit GearSketcher Object** är reservvägen och innehåller en lista över de nya objekten i aktiv sketch. Välj rätt objekt i **Object** eller klicka **Pick Object** och välj dess symbol eller mitt-/startpunkt i sketchen. Namn och ursprungliga referenser behålls under redigering.
 
-| Parameter | Betydelse |
-| --- | --- |
-| `RockerGear_teeth` | Number Of Teeth |
-| `RockerGear_module` | Module |
-| `RockerGear_fillet` | Root Fillet Radius |
-| `RockerGear_pressure_angle` | Pressure Angle |
-| `RockerGear_backlash` | Backlash, tandförtunning för detta hjul |
+Värdena lagras i vanliga sketchmått, medan metadata och källuttryck sparas i sketchens attribut. Geometrin uppdateras av native dimensioner och mönster; konturen raderas inte eller återskapas. Inga User Parameters skapas. Modellparametrarna finns fortfarande under sketchen i Fusions parameterdialog. Extra construction-cirklar bär inmatningsmåtten och ska inte raderas.
 
-Namnet får vara 1–64 tecken: börja med A–Z/a–z och använd bokstäverna A–Z/a–z, siffror och understreck. Ett redan använt parameterprefix avvisas så att befintliga kugghjul inte skrivs över. Dialogen föreslår ett ledigt standardnamn, exempelvis `GS0001`. Namnet gäller det skapade kugghjulets parametrar och metadata; sketchen kan innehålla flera kugghjul och döps inte om. Befintliga kugghjul behåller sina namn.
+Äldre objekt behåller sin tidigare User Parameter-styrning och redigeras fortfarande via **Change Parameters**. De konverteras inte automatiskt och får inga nya ikoner. Experimentet använder inte Preview Custom Features; kuggsymbolen är ett Custom Graphics-handtag och ingen ny native constraint-typ.
 
-Från version 0.5 skapas **bara dessa fem User Parameters per kugghjul**. Racken har från version 0.7 fyra parametrar, utan fillet. Pitch Diameter får ingen egen User Parameter; konstruktionens delningscirkel styrs direkt av uttrycket `RockerGear_module * RockerGear_teeth`. Hjälpberäkningar ligger direkt i sketchmåttens uttryck, med referenser till befintliga modellmått för att undvika extremt långa formler. Uttryck som anges i dialogen sparas, exempelvis `GearModule`. Fusions vanliga modellparametrar för mått och sketchmönster finns fortfarande kvar.
-
-Befintliga kugghjul uppgraderas inte automatiskt till modulstyrning. De behåller sin tidigare styrning genom Pitch Diameter och sina övriga befintliga inställningar. Gamla versioner före 0.4 behåller dessutom sina fasta värden 20° och 0 för tryckvinkel och backlash. Nya kugghjul får de fem inmatningarna ovan.
-
-Masterkonturens punkter styrs av vanliga sketchmått och parameteruttryck. Mönstrets mängd styrs av tandantalsparametern. Inga händelsehanterare behöver radera eller rita om konturen vid parameterändringar; sambanden sparas i Fusion-dokumentet och är avsedda att fungera även när add-in:et är avstängt.
-
-Denna version har ingen separat redigeringsdialog. Efterhandsredigering sker genom User Parameters. Ändrar du tandantalet behålls modulen och diametern ändras med den. För parameterändringar direkt i Fusion gäller samma gränser som i dialogen, men dialogens validering körs inte. Ogiltig modul, för stor rotradie eller backlash, ogiltigt tandantal eller olämplig tryckvinkel kan därför ge ett fel i modellen. Dialogen stoppar kombinationer som ger en tandtopp utan tjocklek eller en rot som går utanför sektorn, och visar radiegränsen för de angivna måtten. Radie 0 stöds inte i denna version.
+Cancel gör inga ändringar. Giltighetsgränserna för respektive tandprofil kontrolleras innan redigeringen verkställs. Att native konturer behålls minskar risken för förlorade Extrude-referenser, men garanterar inte att varje ändring kan lösas av Fusion. Se [teststatus och manuell checklista](docs/sketch-local-editor.md).
 
 ## Städa kugghjul från version 0.1
 
@@ -147,3 +137,5 @@ Se [kugghjulets implementation](docs/implementation.md), [kuggstångens matemati
 För remmen finns **`fusion_checks/BeltSmoke/`**. Scriptet skapar ett nytt osparat dokument, väljer ringprofilen, extruderar och kontrollerar volym och feature-status efter ändringar av samtliga sex parametrar. Scriptet är förberett men ännu inte kört i Fusion. Se [remmens modell och implementation](docs/belt-implementation.md).
 
 För kuggkransen finns **`fusion_checks/InternalGearSmoke/`**, med motsvarande kontroll av ringprofil, Extrude och samtliga sex parametrar. Det är förberett men ännu inte kört i Fusion.
+
+Experimentets nya integrationstest är **`fusion_checks/SketchLocalSmoke/`**. Det kontrollerar alla fyra profiler, noll nya User Parameters och efterföljande Extrudes. Det är förberett men inte kört i Fusion här. De äldre smoke-scripten använder uttryckligen legacy-läge för att fortsätta kontrollera version 0.9:s User Parameter-modell.

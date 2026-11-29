@@ -47,7 +47,16 @@ def create_input_parameters(design, shape, expressions, input_keys=INPUT_KEYS):
         parameter.isFavorite = True
 
 
-def create_gear(design, sketch, center, values, expressions, name=None):
+def prepare_inputs(design,sketch,anchor,shape,expressions,input_keys=INPUT_KEYS,local_inputs=True):
+    if local_inputs:
+        from .sketch_storage import create_sketch_inputs
+        return create_sketch_inputs(design,sketch,anchor,shape,expressions,input_keys)
+    # Explicit legacy mode for regression scripts and old public API callers.
+    create_input_parameters(design,shape,expressions,input_keys)
+    return InlineExpressions(shape.parameters,[shape.name(k) for k in input_keys]),None
+
+
+def create_gear(design, sketch, center, values, expressions, name=None, *, local_inputs=True):
     """Called only in a command execute transaction (Fusion rolls back failures)."""
     if design.designType != adsk.fusion.DesignTypes.ParametricDesignType:
         raise ValueError("Enable Capture Design History before creating a GearSketcher gear.")
@@ -61,9 +70,7 @@ def create_gear(design, sketch, center, values, expressions, name=None):
     prefix = next_prefix(design) if name is None else validate_gear_name(
         name, (p.name for p in design.allParameters))
     tooth = build_tooth_from_inputs(values, prefix=prefix)
-    inputs = {tooth.name(key) for key in INPUT_KEYS}
-    compiler = InlineExpressions(tooth.parameters, inputs)
-    create_input_parameters(design,tooth,expressions)
+    compiler,records = prepare_inputs(design,sketch,center,tooth,expressions,local_inputs=local_inputs)
 
     origin = center.geometry
     dimensions = sketch.sketchDimensions
@@ -103,19 +110,21 @@ def create_gear(design, sketch, center, values, expressions, name=None):
 
     constraints = sketch.geometricConstraints
     pattern_input = constraints.createCircularPatternInput(seed, center)
-    pattern_input.quantity = adsk.core.ValueInput.createByString(tooth.name("teeth"))
+    pattern_input.quantity = adsk.core.ValueInput.createByString(compiler.expression(tooth.name("teeth")))
     pattern_input.totalAngle = adsk.core.ValueInput.createByString("360 deg")
     pattern = constraints.addCircularPattern(pattern_input)
     if not pattern:
         raise RuntimeError("Fusion could not create the circular sketch pattern.")
 
-    metadata = json.dumps({
+    metadata = {
         "schema": 4, "kind": "spur-gear", "prefix": prefix, "name": prefix,
         "inputs": {key: tooth.name(key) for key in INPUT_KEYS},
         "backlashConvention": "pitch-circle-tooth-thinning-per-gear",
         "profile": "line-approximated-involute",
-    })
-    sketch.attributes.add(ATTRIBUTE_GROUP, prefix, metadata)
+    }
+    from .sketch_storage import attach_storage
+    attach_storage(metadata,records,center)
+    sketch.attributes.add(ATTRIBUTE_GROUP, prefix, json.dumps(metadata))
     center.attributes.add(ATTRIBUTE_GROUP, prefix, "center")
     seed[0].attributes.add(ATTRIBUTE_GROUP, prefix, "master-tooth")
     # Do not check sketch.profiles here: an edited sketch's profiles may not be

@@ -30,7 +30,7 @@ def load_backend():
     fusion.PerpendicularConstraint = SimpleNamespace(cast=lambda value:None)
     shared = ModuleType("GearSketcher.fusion_backend")
     shared.ATTRIBUTE_GROUP = "GearSketcher"
-    shared.create_input_parameters = lambda *args:None
+    shared.prepare_inputs = lambda *args:None
     spec = importlib.util.spec_from_file_location("GearSketcher._native_guard_test",
         Path(__file__).resolve().parents[1]/"GearSketcher"/"rack_backend.py")
     backend = importlib.util.module_from_spec(spec)

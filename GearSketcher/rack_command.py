@@ -1,4 +1,4 @@
-"""Sketched Rack command, registered alongside Sketched Spur Gear."""
+"""Sketched Rack command, registered alongside Sketched Cogwheel."""
 
 import math
 import traceback

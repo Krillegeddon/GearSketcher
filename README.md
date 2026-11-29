@@ -2,12 +2,12 @@
 
 Ett Python-add-in för Autodesk Fusion med fyra kommandon i en aktiv **2D-sketch**:
 
-- **Create → Sketched Spur Gear** – kugghjul från en centrumpunkt.
+- **Create → Sketched Cogwheel** – kugghjul från en centrumpunkt.
 - **Create → Sketched Rack** – kuggstång från en pitch-linje, startpunkt och baksidespunkt.
 - **Create → Sketched Belt** – rund rem med tänderna inåt, från en centrumpunkt.
 - **Create → Sketched Internal Gear** – stel kuggkrans med invändiga evolventtänder.
 
-För **Sketched Spur Gear**, ange ett **Name**, exempelvis `RockerGear`, och fem geometriparametrar:
+För **Sketched Cogwheel**, ange ett **Name**, exempelvis `RockerGear`, och fem geometriparametrar:
 
 - **Number Of Teeth** – antal tänder, heltal 8–128 i första versionen.
 - **Module** – metrisk modul i mm, standard 1 mm. Positivt värde eller ett uttryck som refererar till en gemensam modulparameter.
@@ -29,7 +29,7 @@ Backlash fördelas symmetriskt på tandens två flanker och ändrar inte delning
 2. Öppna **Utilities → Scripts and Add-Ins** i Fusion.
 3. Lägg till ett add-in från enheten och välj undermappen **`GearSketcher/`**, som innehåller `GearSketcher.py` och `GearSketcher.manifest`.
 4. Kör **GearSketcher**. Aktivera Run on Startup när du vill att det ska starta med Fusion.
-5. Redigera en 2D-sketch med Capture Design History aktiverat. Välj en punkt och öppna **Create → Sketched Spur Gear**.
+5. Redigera en 2D-sketch med Capture Design History aktiverat. Välj en punkt och öppna **Create → Sketched Cogwheel**.
 6. Ange värden eller uttryck som refererar till befintliga User Parameters och tryck OK.
 7. Avsluta sketchen och extrudera kugghjulets slutna profil med Fusions vanliga Extrude.
 

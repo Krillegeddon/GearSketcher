@@ -192,7 +192,7 @@ def run(context):
             raise RuntimeError("Fusion's Sketch Create panel could not be found.")
         definition = ui.commandDefinitions.itemById(COMMAND_ID)
         if not definition:
-            definition = ui.commandDefinitions.addButtonDefinition(COMMAND_ID, "Sketched Spur Gear", "Create a parametric metric spur gear around a sketch point.")
+            definition = ui.commandDefinitions.addButtonDefinition(COMMAND_ID, "Sketched Cogwheel", "Create a parametric metric cogwheel around a sketch point.")
         _connect(definition.commandCreated, CommandCreated(), _handlers)
         if not panel.controls.itemById(COMMAND_ID):
             panel.controls.addCommand(definition)

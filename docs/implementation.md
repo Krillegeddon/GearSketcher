@@ -8,7 +8,7 @@
 - `GearSketcher/naming.py`: validering av användarens namn och förslag på lediga standardnamn. Namnet används som parameterprefix och i metadata från version 0.3; gamla prefix fungerar fortfarande.
 - `GearSketcher/rack_geometry.py`: rackprofil, riktning från tre referenser och rent matematiska valideringar.
 - `GearSketcher/rack_backend.py`: pitch-linjeanknytning, linjer med riktade koordinatmått, avläst baksideshöjd och RectangularPatternConstraint.
-- `GearSketcher/rack_command.py`: separat Sketched Rack-dialog och kommandolivscykel i samma add-in. Det befintliga kommandot heter nu Sketched Spur Gear men behåller sitt interna kommando-ID.
+- `GearSketcher/rack_command.py`: separat Sketched Rack-dialog och kommandolivscykel i samma add-in. Det befintliga kommandot heter nu Sketched Cogwheel men behåller sitt interna kommando-ID.
 - `tests/test_geometry.py`: lokala analytiska tester och konturtester.
 - `fusion_checks/GearSketcherSmoke/`: integrationstest att köra i Fusion, inte ett simulerat API-test.
 - `fusion_checks/RackSmoke/`: separat native rack-/Extrude-test med horisontella, vertikala och roterade referenser.

@@ -1,0 +1,9 @@
+{
+  "autodeskProduct": "Fusion",
+  "type": "script",
+  "author": "GearSketcher",
+  "description": {"": "Verify a new internal gear sketch, all six parameters and a downstream Extrude."},
+  "version": "0.9.0",
+  "supportedOS": "windows|mac",
+  "editEnabled": true
+}

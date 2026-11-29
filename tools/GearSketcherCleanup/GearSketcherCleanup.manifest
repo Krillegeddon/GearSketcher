@@ -1,0 +1,9 @@
+{
+  "autodeskProduct": "Fusion",
+  "type": "script",
+  "author": "GearSketcher",
+  "description": {"": "Inline legacy GearSketcher calculations in the active sketch and remove unused calculation User Parameters."},
+  "version": "0.2.0",
+  "supportedOS": "windows|mac",
+  "editEnabled": true
+}

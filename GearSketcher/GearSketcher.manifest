@@ -1,0 +1,11 @@
+{
+  "autodeskProduct": "Fusion",
+  "type": "addin",
+  "id": "",
+  "author": "GearSketcher",
+  "description": {"": "Parametric metric spur gear, internal gear, rack and belt sketches with adjustable pressure angle and backlash."},
+  "version": "0.9.0",
+  "runOnStartup": false,
+  "supportedOS": "windows|mac",
+  "editEnabled": true
+}

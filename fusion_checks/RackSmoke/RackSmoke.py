@@ -10,7 +10,7 @@ import adsk.fusion
 
 
 def expected_volume(values,height,depth):
-    from GearSketcher.rack_geometry import build_rack_from_inputs
+    from SketchedGears.rack_geometry import build_rack_from_inputs
     rack = build_rack_from_inputs(values,height)
     pitch = rack.values[rack.name("linear_pitch")]
     seed = [rack.xy(p) for p in rack.points]
@@ -25,8 +25,8 @@ def run(context):
     repo = str(Path(__file__).resolve().parents[2])
     sys.path.insert(0,repo)
     try:
-        from GearSketcher.rack_backend import create_rack
-        from GearSketcher.rack_geometry import RACK_INPUT_KEYS
+        from SketchedGears.rack_backend import create_rack
+        from SketchedGears.rack_geometry import RACK_INPUT_KEYS
         app.documents.add(adsk.core.DocumentTypes.FusionDesignDocumentType)
         design = adsk.fusion.Design.cast(app.activeProduct)
         design.designType = adsk.fusion.DesignTypes.ParametricDesignType

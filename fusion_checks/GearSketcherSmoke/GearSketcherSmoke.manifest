@@ -1,9 +1,0 @@
-{
-  "autodeskProduct": "Fusion",
-  "type": "script",
-  "author": "GearSketcher",
-  "description": {"": "Create a new document and verify GearSketcher parameters and a downstream Extrude."},
-  "version": "0.1.0",
-  "supportedOS": "windows|mac",
-  "editEnabled": true
-}

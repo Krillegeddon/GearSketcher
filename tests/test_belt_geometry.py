@@ -1,8 +1,8 @@
 import math
 import unittest
 
-from GearSketcher.belt_geometry import build_belt,build_belt_from_inputs,BELT_INPUT_KEYS
-from GearSketcher.geometry import InlineExpressions
+from SketchedGears.belt_geometry import build_belt,build_belt_from_inputs,BELT_INPUT_KEYS
+from SketchedGears.geometry import InlineExpressions
 from test_inline_expressions import evaluate
 from test_geometry import intersects
 

@@ -10,7 +10,7 @@ from types import ModuleType,SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-from GearSketcher.constraint_graph import connected,optional_items
+from SketchedGears.constraint_graph import connected,optional_items
 
 
 class Point:
@@ -28,14 +28,14 @@ def load_backend():
     fusion.CoincidentConstraint = SimpleNamespace(cast=lambda value:None)
     fusion.MidPointConstraint = SimpleNamespace(cast=lambda value:None)
     fusion.PerpendicularConstraint = SimpleNamespace(cast=lambda value:None)
-    shared = ModuleType("GearSketcher.fusion_backend")
-    shared.ATTRIBUTE_GROUP = "GearSketcher"
+    shared = ModuleType("SketchedGears.fusion_backend")
+    shared.ATTRIBUTE_GROUP = "SketchedGears"
     shared.prepare_inputs = lambda *args:None
-    spec = importlib.util.spec_from_file_location("GearSketcher._native_guard_test",
-        Path(__file__).resolve().parents[1]/"GearSketcher"/"rack_backend.py")
+    spec = importlib.util.spec_from_file_location("SketchedGears._native_guard_test",
+        Path(__file__).resolve().parents[1]/"SketchedGears"/"rack_backend.py")
     backend = importlib.util.module_from_spec(spec)
     with patch.dict("sys.modules",{"adsk":adsk,"adsk.core":core,"adsk.fusion":fusion,
-                                  "GearSketcher.fusion_backend":shared}):
+                                  "SketchedGears.fusion_backend":shared}):
         spec.loader.exec_module(backend)
     return backend
 

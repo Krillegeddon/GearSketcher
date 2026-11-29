@@ -4,7 +4,7 @@ import math
 import re
 import unittest
 
-from GearSketcher.geometry import build_tooth, build_legacy_tooth_from_inputs, InlineExpressions, INPUT_KEYS, LEGACY_INPUT_KEYS, Parameter, substitute_identifiers
+from SketchedGears.geometry import build_tooth, build_legacy_tooth_from_inputs, InlineExpressions, INPUT_KEYS, LEGACY_INPUT_KEYS, Parameter, substitute_identifiers
 
 
 def evaluate(expression, values):

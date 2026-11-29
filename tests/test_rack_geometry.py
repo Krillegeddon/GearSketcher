@@ -1,8 +1,8 @@
 import math
 import unittest
 
-from GearSketcher.geometry import InlineExpressions
-from GearSketcher.rack_geometry import build_rack,build_rack_from_inputs,rack_frame,RACK_INPUT_KEYS
+from SketchedGears.geometry import InlineExpressions
+from SketchedGears.rack_geometry import build_rack,build_rack_from_inputs,rack_frame,RACK_INPUT_KEYS
 from test_geometry import intersects
 from test_inline_expressions import evaluate
 

@@ -8,7 +8,7 @@ import adsk.core
 import adsk.fusion
 
 
-COMMAND_ID = "GearSketcher_InlineLegacyParameters"
+COMMAND_ID = "SketchedGears_InlineLegacyParameters"
 _handlers = []
 _sketch = None
 _design = None
@@ -22,7 +22,7 @@ class Execute(adsk.core.CommandEventHandler):
             message = "\n".join(f"{prefix}: removed {count} calculation User Parameters"
                                 + (f"; retained {len(remaining)} still in use" if remaining else "")
                                 for prefix, count, remaining in results)
-            adsk.core.Application.get().userInterface.messageBox(message or "No legacy GearSketcher gears found in this sketch.")
+            adsk.core.Application.get().userInterface.messageBox(message or "No legacy SketchedGears gears found in this sketch.")
         except Exception as error:
             args.executeFailed = True
             args.executeFailedMessage = str(error)
@@ -39,7 +39,7 @@ class Created(adsk.core.CommandCreatedEventHandler):
     def notify(self, args):
         command = args.command
         command.commandInputs.addTextBoxCommandInput(
-            "explanation", "", "Inline calculations for all legacy GearSketcher gears in the active sketch. "
+            "explanation", "", "Inline calculations for all legacy SketchedGears gears in the active sketch. "
             "Keep the three input User Parameters. Existing gear curves and patterns are retained. "
             "The operation can be undone.", 5, True)
         execute, destroy = Execute(), Destroy()
@@ -54,7 +54,7 @@ def run(context):
     repo = str(Path(__file__).resolve().parents[2])
     sys.path.insert(0, repo)
     try:
-        from GearSketcher.fusion_backend import compact_sketch_parameters
+        from SketchedGears.fusion_backend import compact_sketch_parameters
         _compact = compact_sketch_parameters
         _sketch = adsk.fusion.Sketch.cast(app.activeEditObject)
         _design = adsk.fusion.Design.cast(app.activeProduct)
@@ -65,13 +65,13 @@ def run(context):
         if old:
             old.deleteMe()
         definition = ui.commandDefinitions.addButtonDefinition(
-            COMMAND_ID, "Clean Up GearSketcher Parameters", "Inline calculation parameters in the active sketch.")
+            COMMAND_ID, "Clean Up SketchedGears Parameters", "Inline calculation parameters in the active sketch.")
         handler = Created()
         definition.commandCreated.add(handler)
         _handlers.append(handler)
         definition.execute()
         adsk.autoTerminate(False)
     except Exception:
-        app.userInterface.messageBox("GearSketcher cleanup could not start:\n" + traceback.format_exc())
+        app.userInterface.messageBox("SketchedGears cleanup could not start:\n" + traceback.format_exc())
     finally:
         sys.path.remove(repo)

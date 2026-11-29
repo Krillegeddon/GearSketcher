@@ -10,7 +10,7 @@ import adsk.fusion
 
 
 def expected_volume(z, module, fillet, depth, degrees=20, backlash=0):
-    from GearSketcher.geometry import build_tooth
+    from SketchedGears.geometry import build_tooth
     tooth = build_tooth(z, module, fillet, pressure_angle=math.radians(degrees),backlash=backlash)
     seed = [tooth.xy(p) for p in tooth.points]
     outline = []
@@ -26,13 +26,13 @@ def run(context):
     repo = str(Path(__file__).resolve().parents[2])
     sys.path.insert(0, repo)
     try:
-        from GearSketcher.fusion_backend import create_gear
+        from SketchedGears.fusion_backend import create_gear
         app.documents.add(adsk.core.DocumentTypes.FusionDesignDocumentType)
         design = adsk.fusion.Design.cast(app.activeProduct)
         design.designType = adsk.fusion.DesignTypes.ParametricDesignType
         component = design.rootComponent
         sketch = component.sketches.add(component.xYConstructionPlane)
-        sketch.name = "GearSketcher integration check"
+        sketch.name = "SketchedGears integration check"
         center = sketch.sketchPoints.add(adsk.core.Point3D.create(1, 2, 0))
         prefix = create_gear(design, sketch, center, (24, .1, .004, math.radians(20), 0),
                              {"teeth": "24", "module": "1 mm", "fillet": "0.04 mm",
@@ -77,7 +77,7 @@ def run(context):
         shared = design.userParameters.add("SharedModule",adsk.core.ValueInput.createByString("1 mm"),"mm","Shared module integration check")
         design.userParameters.itemByName(prefix+"_module").expression = "SharedModule"
         mate = component.sketches.add(component.xYConstructionPlane)
-        mate.name = "GearSketcher shared module check"
+        mate.name = "SketchedGears shared module check"
         mate_center = mate.sketchPoints.add(adsk.core.Point3D.create(6,2,0))
         create_gear(design,mate,mate_center,(15,.1,.004,math.radians(20),0),
                     {"teeth":"15","module":"SharedModule","fillet":"0.04 mm",
@@ -103,9 +103,9 @@ def run(context):
                 if not math.isclose(feature.bodies.item(0).volume,expected,rel_tol=1e-5,abs_tol=1e-7):
                     raise AssertionError("A shared-module gear did not update to the expected volume.")
             results.append(f"Two gears, shared module {module*10:g} mm: OK")
-        app.userInterface.messageBox("GearSketcher integration checks passed:\n"+"\n".join(results)
+        app.userInterface.messageBox("SketchedGears integration checks passed:\n"+"\n".join(results)
                                     +"\n\nThe new unsaved document remains open for inspection.")
     except Exception:
-        app.userInterface.messageBox("GearSketcher integration check failed:\n"+traceback.format_exc())
+        app.userInterface.messageBox("SketchedGears integration check failed:\n"+traceback.format_exc())
     finally:
         sys.path.remove(repo)

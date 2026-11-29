@@ -18,12 +18,12 @@ def run(context):
     repo = str(Path(__file__).resolve().parents[2])
     sys.path.insert(0,repo)
     try:
-        from GearSketcher.fusion_backend import create_gear
-        from GearSketcher.rack_backend import create_rack
-        from GearSketcher.belt_backend import create_belt
-        from GearSketcher.internal_backend import create_internal_gear
-        from GearSketcher.sketch_storage import load_object,read_inputs,edit_object
-        from fusion_checks.GearSketcherSmoke.GearSketcherSmoke import expected_volume
+        from SketchedGears.fusion_backend import create_gear
+        from SketchedGears.rack_backend import create_rack
+        from SketchedGears.belt_backend import create_belt
+        from SketchedGears.internal_backend import create_internal_gear
+        from SketchedGears.sketch_storage import load_object,read_inputs,edit_object
+        from fusion_checks.SketchedGearsSmoke.SketchedGearsSmoke import expected_volume
         from fusion_checks.BeltSmoke.BeltSmoke import expected_area as belt_area
         from fusion_checks.InternalGearSmoke.InternalGearSmoke import expected_area as ring_area
         from fusion_checks.RackSmoke.RackSmoke import expected_volume as rack_volume

@@ -5,7 +5,7 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from GearSketcher.geometry import build_tooth
+from SketchedGears.geometry import build_tooth
 
 
 def render():
@@ -24,7 +24,7 @@ def render():
     wedge = [gear.xy(p) for p in gear.wedge]
     svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="540" viewBox="0 0 1040 540">
 <rect width="1040" height="540" fill="#f8fafc"/>
-<g font-family="sans-serif" fill="#172033"><text x="30" y="36" font-size="22">GearSketcher — mathematical preview</text>
+<g font-family="sans-serif" fill="#172033"><text x="30" y="36" font-size="22">SketchedGears — mathematical preview</text>
 <text x="30" y="62" font-size="14">24 teeth · Pitch diameter 40 mm · Root fillet 0.15 mm · Pressure angle 20°</text>
 <text x="155" y="510" font-size="16">Full circular pattern</text><text x="660" y="510" font-size="16">Master tooth (enlarged)</text></g>
 <polygon points="{poly(outline, full)}" fill="#e2e8f0" stroke="#334155" stroke-width="1.2"/>

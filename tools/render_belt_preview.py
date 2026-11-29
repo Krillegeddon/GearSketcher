@@ -3,7 +3,7 @@ import math
 from pathlib import Path
 import sys
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from GearSketcher.belt_geometry import build_belt
+from SketchedGears.belt_geometry import build_belt
 
 
 def render():

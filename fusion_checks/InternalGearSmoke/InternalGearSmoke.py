@@ -9,7 +9,7 @@ import adsk.fusion
 
 
 def expected_area(values):
-    from GearSketcher.internal_geometry import build_internal_gear_from_inputs
+    from SketchedGears.internal_geometry import build_internal_gear_from_inputs
     ring = build_internal_gear_from_inputs(values)
     seed = [ring.xy(p) for p in ring.points]
     outline = []
@@ -26,8 +26,8 @@ def run(context):
     repo = str(Path(__file__).resolve().parents[2])
     sys.path.insert(0,repo)
     try:
-        from GearSketcher.internal_backend import create_internal_gear
-        from GearSketcher.internal_geometry import INTERNAL_INPUT_KEYS
+        from SketchedGears.internal_backend import create_internal_gear
+        from SketchedGears.internal_geometry import INTERNAL_INPUT_KEYS
         app.documents.add(adsk.core.DocumentTypes.FusionDesignDocumentType)
         design = adsk.fusion.Design.cast(app.activeProduct)
         design.designType = adsk.fusion.DesignTypes.ParametricDesignType

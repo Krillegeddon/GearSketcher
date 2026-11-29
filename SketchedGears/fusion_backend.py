@@ -9,7 +9,7 @@ from .geometry import build_tooth_from_inputs, build_legacy_tooth_from_inputs, I
 from .naming import next_gear_name, validate_gear_name
 
 
-ATTRIBUTE_GROUP = "GearSketcher"
+from .identity import ATTRIBUTE_GROUP
 
 
 def _helper_points(tooth):
@@ -41,7 +41,7 @@ def create_input_parameters(design, shape, expressions, input_keys=INPUT_KEYS):
     for spec in shape.parameters[:len(input_keys)]:
         expression = expressions.get(spec.name.removeprefix(shape.prefix + "_"), spec.expression)
         parameter = design.userParameters.add(
-            spec.name, adsk.core.ValueInput.createByString(expression), spec.unit,"GearSketcher input")
+            spec.name, adsk.core.ValueInput.createByString(expression), spec.unit,"SketchedGears input")
         if not parameter:
             raise RuntimeError(f"Fusion could not create parameter {spec.name}.")
         parameter.isFavorite = True
@@ -59,7 +59,7 @@ def prepare_inputs(design,sketch,anchor,shape,expressions,input_keys=INPUT_KEYS,
 def create_gear(design, sketch, center, values, expressions, name=None, *, local_inputs=True):
     """Called only in a command execute transaction (Fusion rolls back failures)."""
     if design.designType != adsk.fusion.DesignTypes.ParametricDesignType:
-        raise ValueError("Enable Capture Design History before creating a GearSketcher gear.")
+        raise ValueError("Enable Capture Design History before creating a SketchedGears gear.")
     if center.parentSketch != sketch:
         raise ValueError("Select a point in the active sketch.")
     if abs(center.geometry.z) > 1e-6:

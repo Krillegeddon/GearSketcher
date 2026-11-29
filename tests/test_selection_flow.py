@@ -1,7 +1,7 @@
 import unittest
 
-from GearSketcher.selection_flow import next_rack_selection
-from GearSketcher.constraint_graph import connected
+from SketchedGears.selection_flow import next_rack_selection
+from SketchedGears.constraint_graph import connected
 
 
 class SelectionFlowTests(unittest.TestCase):

@@ -1,0 +1,9 @@
+{
+  "autodeskProduct": "Fusion",
+  "type": "script",
+  "author": "SketchedGears",
+  "description": {"": "Create a new document and verify SketchedGears parameters and a downstream Extrude."},
+  "version": "0.1.0",
+  "supportedOS": "windows|mac",
+  "editEnabled": true
+}

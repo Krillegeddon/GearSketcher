@@ -14,7 +14,7 @@ from .internal_geometry import build_internal_gear_from_inputs
 from .naming import validate_gear_name
 
 
-COMMAND_ID = "GearSketcher_CreateInternalGear"
+COMMAND_ID = "SketchedGears_CreateInternalGear"
 PANEL_ID = "SketchCreatePanel"
 _handlers = []
 _sessions = []

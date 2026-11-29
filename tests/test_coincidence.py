@@ -2,7 +2,7 @@
 
 import unittest
 
-from GearSketcher.constraint_graph import apply_coincidence
+from SketchedGears.constraint_graph import apply_coincidence
 
 
 REPORTED_ERROR = "3 : failed to create offset: Constraint has already been applied to the selected sketch object."

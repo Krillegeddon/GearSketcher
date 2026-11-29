@@ -8,10 +8,10 @@ from types import SimpleNamespace,ModuleType
 import unittest
 from unittest.mock import patch
 
-from GearSketcher.geometry import build_tooth,INPUT_KEYS
-from GearSketcher.rack_geometry import build_rack,RACK_INPUT_KEYS
-from GearSketcher.belt_geometry import build_belt,BELT_INPUT_KEYS
-from GearSketcher.internal_geometry import build_internal_gear,INTERNAL_INPUT_KEYS
+from SketchedGears.geometry import build_tooth,INPUT_KEYS
+from SketchedGears.rack_geometry import build_rack,RACK_INPUT_KEYS
+from SketchedGears.belt_geometry import build_belt,BELT_INPUT_KEYS
+from SketchedGears.internal_geometry import build_internal_gear,INTERNAL_INPUT_KEYS
 from test_local_parameters import calculate
 
 
@@ -95,8 +95,8 @@ def load_storage():
     adsk.core,adsk.fusion = core,fusion
     core.Point3D = SimpleNamespace(create=lambda x,y,z:SimpleNamespace(x=x,y=y,z=z))
     core.ValueInput = SimpleNamespace(createByString=lambda value:value)
-    spec = importlib.util.spec_from_file_location('GearSketcher._storage_under_test',
-        Path(__file__).resolve().parents[1]/'GearSketcher'/'sketch_storage.py')
+    spec = importlib.util.spec_from_file_location('SketchedGears._storage_under_test',
+        Path(__file__).resolve().parents[1]/'SketchedGears'/'sketch_storage.py')
     module = importlib.util.module_from_spec(spec)
     with patch.dict(sys.modules,{'adsk':adsk,'adsk.core':core,'adsk.fusion':fusion}):
         spec.loader.exec_module(module)
@@ -114,7 +114,7 @@ class SketchStorageTests(unittest.TestCase):
         compiler,records = self.storage.create_sketch_inputs(design,sketch,sketch.anchor,shape,{},keys)
         metadata = {'kind':kind,'prefix':shape.prefix,'name':shape.prefix}
         self.storage.attach_storage(metadata,records,sketch.anchor)
-        sketch.attributes.add('GearSketcher',shape.prefix,json.dumps(metadata))
+        sketch.attributes.add('SketchedGears',shape.prefix,json.dumps(metadata))
         return design,sketch,metadata,compiler
 
     def test_all_four_creators_store_only_native_dimensions(self):
@@ -151,7 +151,7 @@ class SketchStorageTests(unittest.TestCase):
         design,sketch,metadata,_ = self.make_object()
         sources = {k:r['expression'] for k,r in metadata['inputRecords'].items()}
         original = [d.parameter.expression for d in sketch.dimensions]
-        attr = sketch.attributes.itemByName('GearSketcher','Example')
+        attr = sketch.attributes.itemByName('SketchedGears','Example')
         saved = attr.value
         with self.assertRaises(ValueError):
             self.storage.edit_object(design,sketch,'Example',sources|{'teeth':'2'})
@@ -176,7 +176,7 @@ class SketchStorageTests(unittest.TestCase):
         parameter = sketch.dimensions[0].parameter
         parameter.name = 'ManuallyRenamedDimension'
         record = metadata['inputRecords']['teeth']
-        from GearSketcher.local_parameters import InputCodec
+        from SketchedGears.local_parameters import InputCodec
         parameter.expression = InputCodec(record['unit'],record['offset'],record['scale']).encode_expression('30')
         values,expressions = self.storage.read_inputs(design,sketch,metadata)
         self.assertEqual(values['teeth'],30)

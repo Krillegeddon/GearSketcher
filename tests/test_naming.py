@@ -1,7 +1,7 @@
 import unittest
 
-from GearSketcher.geometry import build_tooth, InlineExpressions, INPUT_KEYS
-from GearSketcher.naming import validate_gear_name, next_gear_name
+from SketchedGears.geometry import build_tooth, InlineExpressions, INPUT_KEYS
+from SketchedGears.naming import validate_gear_name, next_gear_name
 
 
 class NamingTests(unittest.TestCase):

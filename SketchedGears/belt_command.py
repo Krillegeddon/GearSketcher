@@ -13,7 +13,7 @@ from .belt_geometry import build_belt_from_inputs
 from .naming import validate_gear_name
 
 
-COMMAND_ID = "GearSketcher_CreateBelt"
+COMMAND_ID = "SketchedGears_CreateBelt"
 PANEL_ID = "SketchCreatePanel"
 _handlers = []
 _sessions = []

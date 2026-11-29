@@ -1,6 +1,6 @@
-# GearSketcher
+# SketchedGears
 
-**Experiment 0.10.1 — sketch-local editor**, på branch `experiment/sketch-local-editor`. Nya objekt lagrar inmatningarna som sketchmått och får en klickbar blå kuggsymbol. Inga User Parameters skapas av Create-kommandona. [Prova experimentet och läs begränsningarna](docs/sketch-local-editor.md). Äldre objekt konverteras inte automatiskt.
+**Version 0.11.0 — SketchedGears**, med den experimentella sketch-local-editorn. Nya objekt lagrar inmatningarna som sketchmått och får en klickbar blå kuggsymbol. Inga User Parameters skapas av Create-kommandona. [Prova experimentet och läs begränsningarna](docs/sketch-local-editor.md). Äldre objekt konverteras inte automatiskt.
 
 Ett Python-add-in för Autodesk Fusion med fyra kommandon i en aktiv **2D-sketch**:
 
@@ -27,10 +27,13 @@ Backlash fördelas symmetriskt på tandens två flanker och ändrar inte delning
 
 ## Installera och kör
 
+Vid namnbytet: stoppa och avregistrera den tidigare installationen i Scripts and Add-Ins. Registrera sedan undermappen `SketchedGears/` enligt nedan och starta om Fusion. Äldre testobjekt behöver skapas om; ingen kompatibilitet med den tidigare interna dokumentidentifieraren behålls.
+
+
 1. Hämta hela projektet till datorn där Fusion körs, på Windows eller macOS.
 2. Öppna **Utilities → Scripts and Add-Ins** i Fusion.
-3. Lägg till ett add-in från enheten och välj undermappen **`GearSketcher/`**, som innehåller `GearSketcher.py` och `GearSketcher.manifest`.
-4. Kör **GearSketcher**. Aktivera Run on Startup när du vill att det ska starta med Fusion.
+3. Lägg till ett add-in från enheten och välj undermappen **`SketchedGears/`**, som innehåller `SketchedGears.py` och `SketchedGears.manifest`.
+4. Kör **SketchedGears**. Aktivera Run on Startup när du vill att det ska starta med Fusion.
 5. Redigera en 2D-sketch med Capture Design History aktiverat. Välj en punkt och öppna **Create → Sketched Cogwheel**.
 6. Ange värden eller uttryck som refererar till befintliga User Parameters och tryck OK.
 7. Avsluta sketchen och extrudera kugghjulets slutna profil med Fusions vanliga Extrude.
@@ -86,7 +89,7 @@ Den här modellen kräver tandtoppar utanför baskretsen: vid 20° minst **34 t�
 
 ## Ändra efteråt
 
-För nya objekt i experiment 0.10: redigera sketchen och klicka på den blå kuggsymbolen vid objektets mittpunkt (Start Point för Rack). Ändra inmatningarna i dialogen och tryck OK. **Create → Edit GearSketcher Object** är reservvägen och innehåller en lista över de nya objekten i aktiv sketch. Välj rätt objekt i **Object** eller klicka **Pick Object** och välj dess symbol eller mitt-/startpunkt i sketchen. Namn och ursprungliga referenser behålls under redigering.
+För nya objekt i experiment 0.10: redigera sketchen och klicka på den blå kuggsymbolen vid objektets mittpunkt (Start Point för Rack). Ändra inmatningarna i dialogen och tryck OK. **Create → Edit SketchedGears Object** är reservvägen och innehåller en lista över de nya objekten i aktiv sketch. Välj rätt objekt i **Object** eller klicka **Pick Object** och välj dess symbol eller mitt-/startpunkt i sketchen. Namn och ursprungliga referenser behålls under redigering.
 
 Värdena lagras i vanliga sketchmått, medan metadata och källuttryck sparas i sketchens attribut. Geometrin uppdateras av native dimensioner och mönster; konturen raderas inte eller återskapas. Inga User Parameters skapas. Modellparametrarna finns fortfarande under sketchen i Fusions parameterdialog. Extra construction-cirklar bär inmatningsmåtten och ska inte raderas.
 
@@ -100,11 +103,11 @@ Att uppdatera tillägget ändrar inte redan skapade dokument. För att ta bort g
 
 1. Kopiera hela projektet till datorn där Fusion körs, med mappstrukturen bevarad, och uppdatera tillägget till senaste versionen.
 2. Spara dokumentet och börja redigera sketchen med de gamla kugghjulen.
-3. Lägg till **`tools/GearSketcherCleanup/`** som ett **script** i Scripts and Add-Ins.
-4. Kör scriptet och tryck OK i **Clean Up GearSketcher Parameters**.
+3. Lägg till **`tools/SketchedGearsCleanup/`** som ett **script** i Scripts and Add-Ins.
+4. Kör scriptet och tryck OK i **Clean Up SketchedGears Parameters**.
 5. Kontrollera parametrarna och eventuella Extrude-operationer. Operationen kan ångras med Undo.
 
-Verktyget bearbetar gamla GearSketcher-kugghjul i den aktiva sketchen. Det skriver om uttrycksreferenser, behåller befintliga konturlinjer och mönster, och tar bort hjälp-User-Parameters som Fusion tillåter att radera. Det lägger till två hjälppunkter med vanliga sketchmått för att dela rotberäkningarna. Parametrar som fortfarande används och inte kan raderas lämnas kvar och rapporteras. Vid fel avbryts kommandotransaktionen. Det behåller den gamla profilens tre inmatningar och lägger inte till redigerbar Pressure Angle eller Backlash.
+Verktyget bearbetar gamla SketchedGears-kugghjul i den aktiva sketchen. Det skriver om uttrycksreferenser, behåller befintliga konturlinjer och mönster, och tar bort hjälp-User-Parameters som Fusion tillåter att radera. Det lägger till två hjälppunkter med vanliga sketchmått för att dela rotberäkningarna. Parametrar som fortfarande används och inte kan raderas lämnas kvar och rapporteras. Vid fel avbryts kommandotransaktionen. Det behåller den gamla profilens tre inmatningar och lägger inte till redigerbar Pressure Angle eller Backlash.
 
 **Städverktyget och den nya uttryckskopplingen behöver provköras i Fusion.** Lokala tester verifierar de expanderade formlernas värden, referenser och avsaknad av cirkulära beroenden, men ersätter inte Fusions solver eller kontroll av Extrude.
 
@@ -126,7 +129,7 @@ python3 -m unittest discover -s tests -v
 
 Användaren har provkört kugghjul och kuggstänger, inklusive skarpa rackrötter i version 0.7, i Fusion. **Remmen och den invändiga kuggkransen är ännu inte provkörda i Fusion eller utskrivna här.** Fusions uttrycksutvärdering, solver och Extrude efter ändringar behöver integrationstestas. Ett oförändrat antal mastersegment minskar referensbyten, men garanterar inte att Fusion behåller Extrudes profil.
 
-Ett körbart integrationstest finns i **`fusion_checks/GearSketcherSmoke/`**. Lägg till den mappen som ett **script** i Scripts and Add-Ins och kör det. Scriptet skapar ett nytt osparat dokument, skapar kugghjulet och en Extrude, ändrar parametrar och kontrollerar bland annat kroppens volym mot den förväntade konturen. Dokumentet lämnas öppet för inspektion. Testet är förberett men ännu inte kört i Fusion.
+Ett körbart integrationstest finns i **`fusion_checks/SketchedGearsSmoke/`**. Lägg till den mappen som ett **script** i Scripts and Add-Ins och kör det. Scriptet skapar ett nytt osparat dokument, skapar kugghjulet och en Extrude, ändrar parametrar och kontrollerar bland annat kroppens volym mot den förväntade konturen. Dokumentet lämnas öppet för inspektion. Testet är förberett men ännu inte kört i Fusion.
 
 För kuggstången finns **`fusion_checks/RackSmoke/`**. Det skapar ett nytt osparat dokument och testar fyra tandside-/längdriktningar, roterad och vertikal pitch-linje, tandantal 1 och 5, modul, tryckvinkel, backlash samt ändring av Back Point och en efterföljande Extrude. Även detta test är förberett men ännu inte kört i Fusion.
 

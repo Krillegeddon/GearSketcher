@@ -1,9 +1,9 @@
 import math
 import unittest
 
-from GearSketcher.internal_geometry import (build_internal_gear,build_internal_gear_from_inputs,
+from SketchedGears.internal_geometry import (build_internal_gear,build_internal_gear_from_inputs,
                                             INTERNAL_INPUT_KEYS)
-from GearSketcher.geometry import build_tooth,InlineExpressions
+from SketchedGears.geometry import build_tooth,InlineExpressions
 from test_inline_expressions import evaluate
 from test_geometry import intersects
 

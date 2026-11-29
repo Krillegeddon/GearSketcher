@@ -47,16 +47,17 @@ class EditorLifecycleTests(unittest.TestCase):
         fusion.Design = SimpleNamespace(cast=lambda value:value)
         fusion.CustomGraphicsCoordinates = SimpleNamespace(create=lambda values:values)
         fusion.CustomGraphicsPointTypes = SimpleNamespace(UserDefinedCustomGraphicsPointType=1)
-        store = ModuleType('GearSketcher.sketch_storage')
+        store = ModuleType('SketchedGears.sketch_storage')
+        store.ATTRIBUTE_GROUP = 'SketchedGears'
         store.objects = lambda sketch:[{'anchorToken':'token','prefix':'Cog','name':'Cog'}]
         store.resolve = lambda *a:self.anchor
         for name in ('load_object','read_inputs','build_edited_shape','edit_object'):
             setattr(store,name,lambda *a:None)
-        spec = importlib.util.spec_from_file_location('GearSketcher._editor_under_test',
-            Path(__file__).resolve().parents[1]/'GearSketcher'/'sketch_editor.py')
+        spec = importlib.util.spec_from_file_location('SketchedGears._editor_under_test',
+            Path(__file__).resolve().parents[1]/'SketchedGears'/'sketch_editor.py')
         self.editor = importlib.util.module_from_spec(spec)
         with patch.dict(sys.modules,{'adsk':adsk,'adsk.core':core,'adsk.fusion':fusion,
-                                    'GearSketcher.sketch_storage':store}):
+                                    'SketchedGears.sketch_storage':store}):
             spec.loader.exec_module(self.editor)
 
     def test_refresh_replaces_transient_icons_and_leaving_sketch_removes_them(self):

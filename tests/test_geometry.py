@@ -3,7 +3,7 @@
 import math
 import unittest
 
-from GearSketcher.geometry import (
+from SketchedGears.geometry import (
     build_tooth, build_tooth_from_inputs, build_legacy_tooth_from_inputs,
     MIN_TEETH, MAX_TEETH, FLANK_SEGMENTS, FILLET_SEGMENTS, INPUT_KEYS,
 )

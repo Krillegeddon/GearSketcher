@@ -1,4 +1,4 @@
-"""Experimental canvas cog handles and dialog for sketch-local GearSketcher inputs.
+"""Experimental canvas cog handles and dialog for sketch-local SketchedGears inputs.
 
 Graphics are transient and reconstructed from persistent sketch attributes. They
 never form sketch profiles. All actual edits happen in a command transaction.
@@ -10,11 +10,11 @@ import uuid
 import adsk.core
 import adsk.fusion
 
-from .sketch_storage import (objects,load_object,read_inputs,build_edited_shape,
+from .sketch_storage import (ATTRIBUTE_GROUP,objects,load_object,read_inputs,build_edited_shape,
                              edit_object,resolve)
 
-COMMAND_ID = 'GearSketcher_EditSketchObject'
-EVENT_ID = 'GearSketcher_SketchEditor_Idle_v1'
+COMMAND_ID = 'SketchedGears_EditSketchObject'
+EVENT_ID = 'SketchedGears_SketchEditor_Idle_v1'
 _LABELS = {'spur-gear':'Cogwheel','rack':'Rack','belt':'Belt','internal-gear':'Internal Gear'}
 _FIELDS = {'teeth':('Number Of Teeth',''),'module':('Module','mm'),
            'fillet':('Root Fillet Radius','mm'),'pressure_angle':('Pressure Angle','deg'),
@@ -73,7 +73,7 @@ def refresh_icons():
             coords = adsk.fusion.CustomGraphicsCoordinates.create([location.x,location.y,location.z])
             group = sketch.parentComponent.customGraphicsGroups.add()
             _groups.append(group)
-            identifier = 'GearSketcher.edit.'+uuid.uuid4().hex
+            identifier = 'SketchedGears.edit.'+uuid.uuid4().hex
             group.id = identifier
             group.name = 'Edit '+metadata['name']
             group.isChildrenSelectable = True
@@ -81,7 +81,7 @@ def refresh_icons():
             icon = group.addPointSet(coords,[],
                 adsk.fusion.CustomGraphicsPointTypes.UserDefinedCustomGraphicsPointType,image)
             if not icon:
-                raise RuntimeError('Fusion could not display a GearSketcher edit icon.')
+                raise RuntimeError('Fusion could not display a SketchedGears edit icon.')
             icon.isSelectable = True
             icon.id = identifier
             icon.name = group.name
@@ -149,7 +149,7 @@ def _target_for_entity(entity,anchors_only=False):
     if not sketch or native_parent != native_sketch:
         return None
     allowed = {m['prefix'] for m in objects(sketch)}
-    tagged = (attributes.itemsByGroup('GearSketcher') or []) if attributes else []
+    tagged = (attributes.itemsByGroup(ATTRIBUTE_GROUP) or []) if attributes else []
     for attr in tagged:
         if attr.name not in allowed:
             continue
@@ -221,7 +221,7 @@ class Session:
         self.loading = False
         self.available = objects(sketch)
         if not self.available:
-            raise ValueError('No sketch-local GearSketcher objects in this sketch. Create a new object with this experimental version first.')
+            raise ValueError('No sketch-local SketchedGears objects in this sketch. Create a new object with this experimental version first.')
         inputs = command.commandInputs
         command.setDialogInitialSize(410,560)
         self.chooser = inputs.addDropDownCommandInput('object',f'Object ({len(self.available)})',adsk.core.DropDownStyles.TextListDropDownStyle)
@@ -229,7 +229,7 @@ class Session:
         for i,metadata in enumerate(self.available):
             selected = metadata['prefix'] == preferred if preferred else i == 0
             self.chooser.listItems.add(metadata['name']+' — '+_LABELS[metadata['kind']],selected)
-        self.pick = inputs.addSelectionInput('pickObject','Pick Object','Select a cog icon, its centre/start point, or tagged GearSketcher geometry')
+        self.pick = inputs.addSelectionInput('pickObject','Pick Object','Select a cog icon, its centre/start point, or tagged SketchedGears geometry')
         for selection_filter in ('CustomGraphics','SketchPoints','SketchCurves'):
             self.pick.addSelectionFilter(selection_filter)
         self.pick.setSelectionLimits(0,1)
@@ -409,9 +409,9 @@ class Created(adsk.core.CommandCreatedEventHandler):
             sketch = adsk.fusion.Sketch.cast(app.activeEditObject)
             design = adsk.fusion.Design.cast(app.activeProduct)
             if not sketch or not design:
-                raise ValueError('Start editing a sketch before editing a GearSketcher object.')
+                raise ValueError('Start editing a sketch before editing a SketchedGears object.')
             if design.designType != adsk.fusion.DesignTypes.ParametricDesignType:
-                raise ValueError('Enable Capture Design History to edit a GearSketcher object.')
+                raise ValueError('Enable Capture Design History to edit a SketchedGears object.')
             if not target:
                 active = app.userInterface.activeSelections
                 target = _selection_target([active.item(i) for i in range(active.count)])
@@ -429,7 +429,7 @@ def register(ui,panel):
     app = adsk.core.Application.get()
     definition = ui.commandDefinitions.itemById(COMMAND_ID)
     if not definition:
-        definition = ui.commandDefinitions.addButtonDefinition(COMMAND_ID,'Edit GearSketcher Object',
+        definition = ui.commandDefinitions.addButtonDefinition(COMMAND_ID,'Edit SketchedGears Object',
             'Edit a sketch-local cogwheel, rack, belt or internal gear.')
     _connect(definition.commandCreated,Created(),_handlers)
     if not panel.controls.itemById(COMMAND_ID):

@@ -1,15 +1,15 @@
 # Experiment: sketch-local editor, version 0.10
 
-Branch: `experiment/sketch-local-editor`. Version 0.9 på main är den stabila utgångspunkten. Den här implementationen är inte provkörd i Fusion i utvecklingsmiljön.
+Editorn introducerades på experimentbranchen och är nu mergad till main. Från version 0.11 heter produkten SketchedGears. Den här implementationen är inte provkörd i Fusion i utvecklingsmiljön.
 
 ## Prova
 
-1. Kopiera hela `GearSketcher/` från experimentbranchen till Fusion-datorn. Starta om Fusion så att alla nya Python-moduler laddas.
+1. Kopiera hela `SketchedGears/` från projektfoldern till Fusion-datorn. Starta om Fusion så att alla nya Python-moduler laddas.
 2. Redigera en sketch och skapa ett **nytt** Cogwheel, Rack, Belt eller Internal Gear med vanliga Create-kommandot.
 3. Efter OK ska en blå kuggsymbol visas på mittpunkten; för Rack visas den på Start Point.
-4. Klicka en gång på symbolen. **Edit GearSketcher Object** öppnas med objektets värden.
+4. Klicka en gång på symbolen. **Edit SketchedGears Object** öppnas med objektets värden.
 5. Ändra exempelvis tandantal eller modul och tryck OK. Samma konturlinjer och samma native pattern används; de raderas inte och byggs inte om. Cancel ändrar ingenting.
-6. Om symbolen inte går att välja: kontrollera Fusions urvalsfilter för **Custom Graphics**, eller använd **Create → Edit GearSketcher Object**. Där kan alla nya objekt i aktiv sketch väljas i en lista.
+6. Om symbolen inte går att välja: kontrollera Fusions urvalsfilter för **Custom Graphics**, eller använd **Create → Edit SketchedGears Object**. Där kan alla nya objekt i aktiv sketch väljas i en lista.
 7. Kontrollera att inga nya **User Parameters** har skapats. Native modellparametrar finns fortfarande under sketchen, eftersom det är vanliga mått som driver den.
 
 Befintliga objekt från version 0.9 och äldre behåller sina User Parameters. De konverteras inte automatiskt och får inga nya ikoner. Skapa nya testobjekt för detta experiment. Namn och geometriska referenser ändras inte i redigeringsdialogen; det är de numeriska inmatningarna och deras uttryck som redigeras.
@@ -66,7 +66,7 @@ Manuell provning i Fusion:
 7. Radera ett objekt eller ett ankare och kontrollera att övriga objekt fortfarande går att redigera. Manuell radering av drivmått ger ett tydligt fel i redigeringsdialogen.
 8. Öppna ett äldre 0.9-dokument: dess User Parameters och geometri ska vara oförändrade.
 
-Experimentet lämnas separat från main för provkörning före eventuell publicering.
+Editorn är fortfarande experimentell även efter att den mergats till main.
 
 ## Korrigering 0.10.1: urval och flera objekt
 
@@ -74,7 +74,7 @@ Användaren provade 0.10 med Cogwheel och Rack i samma sketch. Ikonerna syntes, 
 
 - Själva bildpunkten är valbar, i stället för att bara dess grafikgrupp är det.
 - Klickhanteringen läser urvalshändelsens currentSelection och typkonverterar grafikens Base-wrapper före ID-uppslagning. En grafiks förälder kan också identifiera handtaget.
-- Om Fusion väljer ankarpunkten under symbolen identifieras dess GearSketcher-attribut. En sammanfallande SketchPoint vid samma synliga handtag kan också identifieras, exempelvis ett linjeändpunkt vid rackens start.
+- Om Fusion väljer ankarpunkten under symbolen identifieras dess SketchedGears-attribut. En sammanfallande SketchPoint vid samma synliga handtag kan också identifieras, exempelvis ett linjeändpunkt vid rackens start.
 - Menykommandot tar hänsyn till redan vald märkt geometri. Objektlistan visar antal objekt och dialogen är bredare.
 - Dialogen har dessutom **Pick Object** för att välja en symbol, mitt-/startpunkt eller märkt geometri medan dialogen är öppen. activeSelectionChanged gäller bara det vanliga Select-kommandot; ett öppet editorkommando behöver egna preSelect/select-händelser.
 - Byte mellan objekttyper återanvänder inmatningsfälten och växlar synlighet. Fält-ID:n raderas och återskapas inte i inputChanged. Dolda fält skickas inte till fel objekttyp, till exempel fillet till en Rack.
@@ -82,3 +82,7 @@ Användaren provade 0.10 med Cogwheel och Rack i samma sketch. Ikonerna syntes, 
 Kugghjulet är fortfarande standardvalet om det står först i listan och ingen geometri har valts. Välj kuggstången i **Object (2)** eller med **Pick Object** för att redigera den. Vanliga geometrival utanför ett handtag ska inte automatiskt öppna editorn.
 
 Regressionstester täcker Base-wrapper, händelsesnapshot, ankarpunkt/linjeändpunkt under ikonen, byte mellan samtliga fyra typer utan dubbla fält-ID:n samt att ett rackval i dialogen också blir målet när OK trycks. Grafisk träfftestning och interaktionen behöver fortsatt provas i Fusion. Befintliga 0.10-objekt kan användas utan att skapas om.
+
+## Namnbyte 0.11
+
+Addinet och Python-paketet heter nu **SketchedGears**, med entrypoint `SketchedGears/SketchedGears.py` och manifest `SketchedGears.manifest`. Redigeringskommandot heter **Edit SketchedGears Object**. Den interna attributgruppen heter också `SketchedGears`. Ingen läsning eller migrering av den tidigare gruppen ingår; äldre testobjekt behöver skapas om.

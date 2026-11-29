@@ -3,8 +3,8 @@ import math
 from pathlib import Path
 import sys
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from GearSketcher.internal_geometry import build_internal_gear
-from GearSketcher.geometry import build_tooth
+from SketchedGears.internal_geometry import build_internal_gear
+from SketchedGears.geometry import build_tooth
 
 
 def outline(gear,z,phase=0,offset=(0,0)):

@@ -13,7 +13,7 @@ from .rack_geometry import build_rack_from_inputs,MIN_RACK_TEETH,MAX_RACK_TEETH
 from .selection_flow import next_rack_selection
 
 
-COMMAND_ID = "GearSketcher_CreateRack"
+COMMAND_ID = "SketchedGears_CreateRack"
 _handlers = []
 _sessions = []
 

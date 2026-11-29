@@ -9,7 +9,7 @@ import adsk.fusion
 
 
 def expected_area(values):
-    from GearSketcher.belt_geometry import build_belt_from_inputs
+    from SketchedGears.belt_geometry import build_belt_from_inputs
     belt = build_belt_from_inputs(values)
     seed = [belt.xy(p) for p in belt.points]
     outline = []
@@ -26,8 +26,8 @@ def run(context):
     repo = str(Path(__file__).resolve().parents[2])
     sys.path.insert(0,repo)
     try:
-        from GearSketcher.belt_backend import create_belt
-        from GearSketcher.belt_geometry import BELT_INPUT_KEYS
+        from SketchedGears.belt_backend import create_belt
+        from SketchedGears.belt_geometry import BELT_INPUT_KEYS
         app.documents.add(adsk.core.DocumentTypes.FusionDesignDocumentType)
         design = adsk.fusion.Design.cast(app.activeProduct)
         design.designType = adsk.fusion.DesignTypes.ParametricDesignType

@@ -1,7 +1,7 @@
 {
   "autodeskProduct": "Fusion",
   "type": "script",
-  "author": "GearSketcher",
+  "author": "SketchedGears",
   "description": {"": "Verify a new belt sketch, all six parameters and a downstream Extrude."},
   "version": "0.8.0",
   "supportedOS": "windows|mac",

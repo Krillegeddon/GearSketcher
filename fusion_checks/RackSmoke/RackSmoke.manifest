@@ -1,7 +1,7 @@
 {
   "autodeskProduct": "Fusion",
   "type": "script",
-  "author": "GearSketcher",
+  "author": "SketchedGears",
   "description": {"": "Verify rack directions, native rectangular patterns, backing updates and downstream Extrude in a new document."},
   "version": "0.7.0",
   "supportedOS": "windows|mac",

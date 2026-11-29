@@ -1,19 +1,19 @@
-# GearSketcher: implementation och verifiering
+# SketchedGears: implementation och verifiering
 
 ## Kodens delar
 
-- `GearSketcher/GearSketcher.py`: add-in-livscykel, Sketch Create-knapp, preselection, dialog, validering och command transaction.
-- `GearSketcher/geometry.py`: fristående matematik, ett lokalt uttrycksnät och expansion till inline-uttryck. Inga Autodesk-importer.
-- `GearSketcher/fusion_backend.py`: User Parameters, styrande sketchmått, linjer, construction-geometri, CircularPatternConstraint och metadata.
-- `GearSketcher/naming.py`: validering av användarens namn och förslag på lediga standardnamn. Namnet används som parameterprefix och i metadata från version 0.3; gamla prefix fungerar fortfarande.
-- `GearSketcher/rack_geometry.py`: rackprofil, riktning från tre referenser och rent matematiska valideringar.
-- `GearSketcher/rack_backend.py`: pitch-linjeanknytning, linjer med riktade koordinatmått, avläst baksideshöjd och RectangularPatternConstraint.
-- `GearSketcher/rack_command.py`: separat Sketched Rack-dialog och kommandolivscykel i samma add-in. Det befintliga kommandot heter nu Sketched Cogwheel men behåller sitt interna kommando-ID.
+- `SketchedGears/SketchedGears.py`: add-in-livscykel, Sketch Create-knapp, preselection, dialog, validering och command transaction.
+- `SketchedGears/geometry.py`: fristående matematik, ett lokalt uttrycksnät och expansion till inline-uttryck. Inga Autodesk-importer.
+- `SketchedGears/fusion_backend.py`: User Parameters, styrande sketchmått, linjer, construction-geometri, CircularPatternConstraint och metadata.
+- `SketchedGears/naming.py`: validering av användarens namn och förslag på lediga standardnamn. Namnet används som parameterprefix och i metadata från version 0.3; gamla prefix fungerar fortfarande.
+- `SketchedGears/rack_geometry.py`: rackprofil, riktning från tre referenser och rent matematiska valideringar.
+- `SketchedGears/rack_backend.py`: pitch-linjeanknytning, linjer med riktade koordinatmått, avläst baksideshöjd och RectangularPatternConstraint.
+- `SketchedGears/rack_command.py`: separat Sketched Rack-dialog och kommandolivscykel i samma add-in. Det befintliga kommandot heter nu Sketched Cogwheel men behåller sitt interna kommando-ID.
 - `tests/test_geometry.py`: lokala analytiska tester och konturtester.
-- `fusion_checks/GearSketcherSmoke/`: integrationstest att köra i Fusion, inte ett simulerat API-test.
+- `fusion_checks/SketchedGearsSmoke/`: integrationstest att köra i Fusion, inte ett simulerat API-test.
 - `fusion_checks/RackSmoke/`: separat native rack-/Extrude-test med horisontella, vertikala och roterade referenser.
 - `tools/render_preview.py`: återskapar dokumentationens SVG från samma matematiska modell.
-- `tools/GearSketcherCleanup/`: separat Fusion-script för att konvertera gamla kugghjuls parameterkopplingar utan att återskapa konturen.
+- `tools/SketchedGearsCleanup/`: separat Fusion-script för att konvertera gamla kugghjuls parameterkopplingar utan att återskapa konturen.
 
 ## Matematik
 

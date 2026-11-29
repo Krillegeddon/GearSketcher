@@ -1,4 +1,4 @@
-"""Fusion entry points and the Sketch > Create > GearSketcher command."""
+"""Fusion entry points and the Sketch > Create > SketchedGears command."""
 
 import traceback
 import math
@@ -12,7 +12,7 @@ from .naming import validate_gear_name
 from . import rack_command, belt_command, internal_command, sketch_editor
 
 
-COMMAND_ID = "GearSketcher_Create"
+COMMAND_ID = "SketchedGears_Create"
 PANEL_ID = "SketchCreatePanel"
 _handlers = []
 _sessions = []
@@ -167,9 +167,9 @@ class CommandCreated(adsk.core.CommandCreatedEventHandler):
             sketch = adsk.fusion.Sketch.cast(app.activeEditObject)
             design = adsk.fusion.Design.cast(app.activeProduct)
             if not sketch or not design:
-                raise ValueError("Start editing a sketch before running GearSketcher.")
+                raise ValueError("Start editing a sketch before running SketchedGears.")
             if design.designType != adsk.fusion.DesignTypes.ParametricDesignType:
-                raise ValueError("Enable Capture Design History before running GearSketcher.")
+                raise ValueError("Enable Capture Design History before running SketchedGears.")
             selected = None
             selections = app.userInterface.activeSelections
             if selections.count == 1:
@@ -201,7 +201,7 @@ def run(context):
         internal_command.register(ui,panel)
         sketch_editor.register(ui,panel)
     except Exception:
-        app.userInterface.messageBox("GearSketcher could not start:\n" + traceback.format_exc())
+        app.userInterface.messageBox("SketchedGears could not start:\n" + traceback.format_exc())
 
 
 def stop(context):

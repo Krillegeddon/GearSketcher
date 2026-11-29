@@ -1,11 +1,11 @@
 import math
 import unittest
 
-from GearSketcher.local_parameters import InputCodec
-from GearSketcher.geometry import InlineExpressions,build_tooth,INPUT_KEYS
-from GearSketcher.rack_geometry import build_rack,RACK_INPUT_KEYS
-from GearSketcher.belt_geometry import build_belt,BELT_INPUT_KEYS
-from GearSketcher.internal_geometry import build_internal_gear,INTERNAL_INPUT_KEYS
+from SketchedGears.local_parameters import InputCodec
+from SketchedGears.geometry import InlineExpressions,build_tooth,INPUT_KEYS
+from SketchedGears.rack_geometry import build_rack,RACK_INPUT_KEYS
+from SketchedGears.belt_geometry import build_belt,BELT_INPUT_KEYS
+from SketchedGears.internal_geometry import build_internal_gear,INTERNAL_INPUT_KEYS
 from test_inline_expressions import evaluate
 
 

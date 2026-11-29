@@ -8,7 +8,7 @@ import adsk.fusion
 from .geometry import InlineExpressions
 from .local_parameters import InputCodec,STORAGE,literal
 
-ATTRIBUTE_GROUP = 'GearSketcher'
+from .identity import ATTRIBUTE_GROUP
 
 
 def create_sketch_inputs(design,sketch,anchor,shape,expressions,input_keys):
@@ -62,7 +62,7 @@ def objects(sketch):
 def load_object(sketch,prefix):
     attr = sketch.attributes.itemByName(ATTRIBUTE_GROUP,prefix)
     if not attr:
-        raise ValueError('This GearSketcher object no longer exists.')
+        raise ValueError('This SketchedGears object no longer exists.')
     metadata = json.loads(attr.value)
     if metadata.get('storage') != STORAGE:
         raise ValueError('This object uses legacy User Parameters. Create a new experimental object to use the sketch editor.')

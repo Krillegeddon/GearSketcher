@@ -34,7 +34,7 @@ class Session:
         self.handlers = []
         inputs = command.commandInputs
         self.gear_name = inputs.addStringValueInput("gearName", "Name", next_prefix(design))
-        self.gear_name.tooltip = "Parameter prefix, for example RingGear. Use letters, digits and underscores; start with a letter."
+        self.gear_name.tooltip = "Object name, for example RingGear. Use letters, digits and underscores; start with a letter."
         self.center = inputs.addSelectionInput("center", "Center Point", "Select a point in the active sketch")
         self.center.addSelectionFilter("SketchPoints")
         self.center.setSelectionLimits(1, 1)
@@ -48,7 +48,7 @@ class Session:
         self.back_thickness.tooltip = "Radial material thickness outside the tooth roots. Not the extrusion width."
         inputs.addTextBoxCommandInput("fixed", "", "Internal involute · No profile shift\nMatch Module and Pressure Angle to the pinion.", 3, True)
         self.status = inputs.addTextBoxCommandInput("status", "", "", 3, True)
-        self.teeth.tooltip = f"Integer {MIN_TEETH}–{MAX_TEETH}. Expressions may reference existing User Parameters."
+        self.teeth.tooltip = f"Integer {MIN_TEETH}–{MAX_TEETH}. Inputs are stored in this sketch. Edit using the cog icon."
         self.module.tooltip = "Metric module in mm. Pitch Diameter = Module × Number Of Teeth. Expressions may reference a shared module parameter."
         self.pitch_info.tooltip = "Calculated reference diameter. Controlled by Module and Number Of Teeth."
         self.fillet.tooltip = "Positive sampled tangent root radius. Must fit the adjoining root and involute segments."

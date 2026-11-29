@@ -57,7 +57,7 @@ class Session:
         self.start.tooltip = "The selected point is where the first rising flank crosses the pitch line. The sharp root extends slightly behind this point."
         self.back.tooltip = "Distance from the line sets the backing. Position along the line chooses travel direction. Teeth face away from this point."
         self.backlash.tooltip = "Tooth thickness reduction along the pitch line for this rack, split equally between its two flanks."
-        inputs.addTextBoxCommandInput("instructions","","Metric · No profile shift\nBack Point chooses travel, backing height and the side opposite the teeth.",3,True)
+        inputs.addTextBoxCommandInput("instructions","","Sketch-local inputs · Edit using the cog icon\nBack Point chooses travel, backing height and the side opposite the teeth.",3,True)
         self.status = inputs.addTextBoxCommandInput("status","","Select the three references.",4,True)
         _connect(command.activate,Activate(self),self.handlers)
         _connect(command.preSelect,PreSelect(self),self.handlers)

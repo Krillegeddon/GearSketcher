@@ -36,7 +36,7 @@ def run(context):
         center = sketch.sketchPoints.add(adsk.core.Point3D.create(1, 2, 0))
         prefix = create_gear(design, sketch, center, (24, .1, .004, math.radians(20), 0),
                              {"teeth": "24", "module": "1 mm", "fillet": "0.04 mm",
-                              "pressure_angle": "20 deg", "backlash": "0 mm"}, name="RockerGear")
+                              "pressure_angle": "20 deg", "backlash": "0 mm"}, name="RockerGear",local_inputs=False)
         if prefix != "RockerGear":
             raise AssertionError("The user-specified gear name was not preserved.")
         user_parameters = [p for p in design.userParameters if p.name.startswith(prefix+"_")]
@@ -81,7 +81,7 @@ def run(context):
         mate_center = mate.sketchPoints.add(adsk.core.Point3D.create(6,2,0))
         create_gear(design,mate,mate_center,(15,.1,.004,math.radians(20),0),
                     {"teeth":"15","module":"SharedModule","fillet":"0.04 mm",
-                     "pressure_angle":"20 deg","backlash":"0 mm"},name="MateGear")
+                     "pressure_angle":"20 deg","backlash":"0 mm"},name="MateGear",local_inputs=False)
         design.computeAll()
         if mate.profiles.count != 1:
             raise AssertionError("The second gear must have one closed profile.")

@@ -9,7 +9,7 @@ import adsk.fusion
 from .fusion_backend import create_gear, next_prefix
 from .geometry import build_tooth_from_inputs, MIN_TEETH, MAX_TEETH
 from .naming import validate_gear_name
-from . import rack_command, belt_command, internal_command
+from . import rack_command, belt_command, internal_command, sketch_editor
 
 
 COMMAND_ID = "GearSketcher_Create"
@@ -32,7 +32,7 @@ class Session:
         self.handlers = []
         inputs = command.commandInputs
         self.gear_name = inputs.addStringValueInput("gearName", "Name", next_prefix(design))
-        self.gear_name.tooltip = "Parameter prefix, for example RockerGear. Use letters, digits and underscores; start with a letter."
+        self.gear_name.tooltip = "Object name, for example RockerGear. Use letters, digits and underscores; start with a letter."
         self.center = inputs.addSelectionInput("center", "Center Point", "Select a point in the active sketch")
         self.center.addSelectionFilter("SketchPoints")
         self.center.setSelectionLimits(1, 1)
@@ -42,9 +42,9 @@ class Session:
         self.fillet = inputs.addValueInput("fillet", "Root Fillet Radius", "mm", adsk.core.ValueInput.createByString("0.15 mm"))
         self.pressure = inputs.addValueInput("pressure_angle", "Pressure Angle", "deg", adsk.core.ValueInput.createByString("20 deg"))
         self.backlash = inputs.addValueInput("backlash", "Backlash", "mm", adsk.core.ValueInput.createByString("0 mm"))
-        inputs.addTextBoxCommandInput("fixed", "", "Metric · No profile shift\nBacklash = tooth thinning for this gear.", 2, True)
+        inputs.addTextBoxCommandInput("fixed", "", "Sketch-local inputs · Edit using the cog icon\nBacklash = tooth thinning for this gear.", 2, True)
         self.status = inputs.addTextBoxCommandInput("status", "", "", 3, True)
-        self.teeth.tooltip = f"Integer {MIN_TEETH}–{MAX_TEETH}. Expressions may reference existing User Parameters."
+        self.teeth.tooltip = f"Integer {MIN_TEETH}–{MAX_TEETH}. Inputs are stored in this sketch. Edit using the cog icon."
         self.module.tooltip = "Metric module in mm. Pitch Diameter = Module × Number Of Teeth. Expressions may reference a shared module parameter."
         self.pitch_info.tooltip = "Calculated reference diameter. Controlled by Module and Number Of Teeth."
         self.fillet.tooltip = "Positive radius of the sampled tangent root rounding. Must fit the neighbouring segments."
@@ -199,6 +199,7 @@ def run(context):
         rack_command.register(ui,panel)
         belt_command.register(ui,panel)
         internal_command.register(ui,panel)
+        sketch_editor.register(ui,panel)
     except Exception:
         app.userInterface.messageBox("GearSketcher could not start:\n" + traceback.format_exc())
 
@@ -206,6 +207,7 @@ def run(context):
 def stop(context):
     ui = adsk.core.Application.get().userInterface
     panel = ui.allToolbarPanels.itemById(PANEL_ID)
+    sketch_editor.unregister(ui,panel)
     internal_command.unregister(ui,panel)
     belt_command.unregister(ui,panel)
     rack_command.unregister(ui,panel)

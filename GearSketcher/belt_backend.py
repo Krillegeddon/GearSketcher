@@ -3,7 +3,7 @@ from .belt_geometry import build_belt_from_inputs,BELT_INPUT_KEYS
 from .ring_backend import create_ring
 
 
-def create_belt(design,sketch,center,values,expressions,name):
+def create_belt(design,sketch,center,values,expressions,name,*,local_inputs=True):
     return create_ring(design,sketch,center,values,expressions,name,
                        builder=build_belt_from_inputs,input_keys=BELT_INPUT_KEYS,
-                       kind='belt',profile='wrapped-rack')
+                       kind='belt',profile='wrapped-rack',local_inputs=local_inputs)

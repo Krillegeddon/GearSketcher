@@ -2,8 +2,8 @@
   "autodeskProduct": "Fusion",
   "type": "script",
   "author": "SketchedGears",
-  "description": {"": "Verify a new belt sketch, all six parameters and a downstream Extrude."},
-  "version": "0.8.0",
+  "description": {"": "Verify a new belt sketch, all four timing inputs and a downstream Extrude."},
+  "version": "0.12.0",
   "supportedOS": "windows|mac",
   "editEnabled": true
 }

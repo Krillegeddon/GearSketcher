@@ -6,14 +6,26 @@ import math
 import adsk.core
 import adsk.fusion
 
-from .fusion_backend import create_gear, next_prefix
-from .geometry import build_tooth_from_inputs, MIN_TEETH, MAX_TEETH
-from .naming import validate_gear_name
-from . import rack_command, belt_command, internal_command, sketch_editor
+# Keep module-import failures inside our own persistent diagnostics. Fusion can
+# otherwise show a transient error before run() has a chance to report it.
+_core_import_error = None
+_distance_command = None
+try:
+    from .fusion_backend import create_gear, next_prefix
+    from .geometry import build_tooth_from_inputs, MIN_TEETH, MAX_TEETH
+    from .naming import validate_gear_name
+    from . import rack_command
+    from . import belt_command
+    from . import internal_command
+    from . import sketch_editor
+    from . import timing_command
+except Exception:
+    _core_import_error = traceback.format_exc()
 
 
 COMMAND_ID = "SketchedGears_Create"
 PANEL_ID = "SketchCreatePanel"
+MENU_ID = "SketchedGears_Menu"
 _handlers = []
 _sessions = []
 
@@ -42,9 +54,9 @@ class Session:
         self.fillet = inputs.addValueInput("fillet", "Root Fillet Radius", "mm", adsk.core.ValueInput.createByString("0.15 mm"))
         self.pressure = inputs.addValueInput("pressure_angle", "Pressure Angle", "deg", adsk.core.ValueInput.createByString("20 deg"))
         self.backlash = inputs.addValueInput("backlash", "Backlash", "mm", adsk.core.ValueInput.createByString("0 mm"))
-        inputs.addTextBoxCommandInput("fixed", "", "Sketch-local inputs · Edit using the cog icon\nBacklash = tooth thinning for this gear.", 2, True)
+        inputs.addTextBoxCommandInput("fixed", "", "Sketch-local inputs · Edit via Edit SketchedGears Object\nBacklash = tooth thinning for this gear.", 2, True)
         self.status = inputs.addTextBoxCommandInput("status", "", "", 3, True)
-        self.teeth.tooltip = f"Integer {MIN_TEETH}–{MAX_TEETH}. Inputs are stored in this sketch. Edit using the cog icon."
+        self.teeth.tooltip = f"Integer {MIN_TEETH}–{MAX_TEETH}. Inputs are stored in this sketch. Edit via Edit SketchedGears Object."
         self.module.tooltip = "Metric module in mm. Pitch Diameter = Module × Number Of Teeth. Expressions may reference a shared module parameter."
         self.pitch_info.tooltip = "Calculated reference diameter. Controlled by Module and Number Of Teeth."
         self.fillet.tooltip = "Positive radius of the sampled tangent root rounding. Must fit the neighbouring segments."
@@ -183,13 +195,45 @@ class CommandCreated(adsk.core.CommandCreatedEventHandler):
             adsk.core.Application.get().log(traceback.format_exc())
 
 
+def _report_startup_error(app,stage,details,partial=False):
+    """A modal message plus a persistent log, even for module import failures."""
+    import tempfile
+    from pathlib import Path
+    from datetime import datetime
+    message = "SketchedGears startup error — " + stage + "\n\n" + details
+    if partial:
+        message = "Timing Distance Line could not start. Other SketchedGears commands are available.\n\n" + message
+    try:
+        path = Path(tempfile.gettempdir()) / 'SketchedGears-startup.log'
+        with path.open('a',encoding='utf-8') as stream:
+            stream.write("\n" + datetime.now().isoformat(timespec='seconds') + "\n" + message + "\n")
+        message += "\n\nSaved log: " + str(path)
+    except Exception:
+        message += "\n\nThe startup log could not be saved."
+    try:
+        app.log(message)
+    except Exception:
+        pass
+    app.userInterface.messageBox(message)
+
+
 def run(context):
+    global _distance_command
     app = adsk.core.Application.get()
+    if _core_import_error:
+        _report_startup_error(app,'Core imports',_core_import_error)
+        return
     try:
         ui = app.userInterface
         panel = ui.allToolbarPanels.itemById(PANEL_ID)
         if not panel:
             raise RuntimeError("Fusion's Sketch Create panel could not be found.")
+        menu = panel.controls.itemById(MENU_ID)
+        if not menu:
+            menu = panel.controls.addDropDown('Sketched Gears','',MENU_ID)
+        if not menu:
+            raise RuntimeError('Fusion could not create the Sketched Gears submenu.')
+        panel = menu
         definition = ui.commandDefinitions.itemById(COMMAND_ID)
         if not definition:
             definition = ui.commandDefinitions.addButtonDefinition(COMMAND_ID, "Sketched Cogwheel", "Create a parametric metric cogwheel around a sketch point.")
@@ -198,17 +242,42 @@ def run(context):
             panel.controls.addCommand(definition)
         rack_command.register(ui,panel)
         belt_command.register(ui,panel)
+        timing_command.register(ui,panel)
         internal_command.register(ui,panel)
         sketch_editor.register(ui,panel)
     except Exception:
-        app.userInterface.messageBox("SketchedGears could not start:\n" + traceback.format_exc())
+        _report_startup_error(app,'Command registration',traceback.format_exc())
+        return
+    try:
+        # Load the new command last. A missing/copied-outdated module must not
+        # prevent all of the already-working commands from starting.
+        from . import distance_command
+        _distance_command = distance_command
+        _distance_command.register(ui,panel)
+    except Exception:
+        details = traceback.format_exc()
+        if _distance_command:
+            try:
+                _distance_command.unregister(ui,panel)
+            except Exception:
+                pass
+        _distance_command = None
+        _report_startup_error(app,'Timing Distance Line import/registration',details,partial=True)
 
 
 def stop(context):
+    global _distance_command
+    if _core_import_error:
+        return
     ui = adsk.core.Application.get().userInterface
     panel = ui.allToolbarPanels.itemById(PANEL_ID)
+    panel = panel.controls.itemById(MENU_ID) if panel else None
+    if _distance_command:
+        _distance_command.unregister(ui,panel)
+        _distance_command = None
     sketch_editor.unregister(ui,panel)
     internal_command.unregister(ui,panel)
+    timing_command.unregister(ui,panel)
     belt_command.unregister(ui,panel)
     rack_command.unregister(ui,panel)
     if panel:
@@ -218,5 +287,7 @@ def stop(context):
     definition = ui.commandDefinitions.itemById(COMMAND_ID)
     if definition:
         definition.deleteMe()
+    if panel:
+        panel.deleteMe()
     _sessions.clear()
     _handlers.clear()

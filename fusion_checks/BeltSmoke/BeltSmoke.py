@@ -28,18 +28,18 @@ def run(context):
     try:
         from SketchedGears.belt_backend import create_belt
         from SketchedGears.belt_geometry import BELT_INPUT_KEYS
+        from SketchedGears.sketch_storage import edit_object
         app.documents.add(adsk.core.DocumentTypes.FusionDesignDocumentType)
         design = adsk.fusion.Design.cast(app.activeProduct)
         design.designType = adsk.fusion.DesignTypes.ParametricDesignType
         component = design.rootComponent
         sketch = component.sketches.add(component.xYConstructionPlane)
-        sketch.name = 'Sketched Belt integration check'
+        sketch.name = 'Sketched Timing Belt integration check'
         center = sketch.sketchPoints.add(adsk.core.Point3D.create(1,2,0))
-        initial = (64,.1,.015,math.radians(20),0,.2)
-        prefix = create_belt(design,sketch,center,initial,{},'DriveBelt',local_inputs=False)
-        parameters = [design.userParameters.itemByName(prefix+'_'+key) for key in BELT_INPUT_KEYS]
-        if len([p for p in design.userParameters if p.name.startswith(prefix+'_')]) != 6:
-            raise AssertionError('Expected exactly six belt User Parameters.')
+        initial = (64,.2,.2,.12)
+        prefix = create_belt(design,sketch,center,initial,{},'DriveBelt')
+        if design.userParameters.count != 0:
+            raise AssertionError('Timing Belt must not create User Parameters.')
         design.computeAll()
         rings = [p for p in sketch.profiles if p.profileLoops.count == 2]
         if len(rings) != 1:
@@ -49,13 +49,10 @@ def run(context):
         extent = adsk.fusion.DistanceExtentDefinition.create(adsk.core.ValueInput.createByString('10 mm'))
         ext_input.setOneSideExtent(extent,adsk.fusion.ExtentDirections.PositiveExtentDirection)
         extrude = component.features.extrudeFeatures.add(ext_input)
-        cases = (initial,(48,.1,.01,math.radians(25),.005,.15),
-                 (64,.15,.02,math.radians(20),.01,.3),initial)
+        cases = (initial,(48,.15,.15,.09),(96,.2,.25,.15),initial)
         for values in cases:
-            expressions = [str(values[0]),f'{values[1]} cm',f'{values[2]} cm',
-                           f'{values[3]} rad',f'{values[4]} cm',f'{values[5]} cm']
-            if not design.modifyParameters(parameters,[adsk.core.ValueInput.createByString(e) for e in expressions]):
-                raise AssertionError('Fusion rejected a belt parameter update.')
+            expressions = {k:str(v) if k == 'teeth' else f'{v} cm' for k,v in zip(BELT_INPUT_KEYS,values)}
+            edit_object(design,sketch,prefix,expressions)
             design.computeAll()
             if extrude.healthState != adsk.fusion.FeatureHealthStates.HealthyFeatureHealthState:
                 raise AssertionError('Belt Extrude failed: '+extrude.errorOrWarningMessage)

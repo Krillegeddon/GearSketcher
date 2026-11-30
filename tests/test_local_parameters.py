@@ -32,7 +32,7 @@ class LocalParameterTests(unittest.TestCase):
             (lambda v:build_rack(v[0],v[1],1,pressure_angle=v[2],backlash=v[3]),RACK_INPUT_KEYS,
              (10,.1,math.radians(20),0),(15,.15,math.radians(25),.005)),
             (lambda v:build_belt(*v),BELT_INPUT_KEYS,
-             (64,.1,.015,math.radians(20),0,.2),(48,.15,.01,math.radians(25),.005,.3)),
+             (64,.1,.1,.06),(48,.15,.15,.09)),
             (lambda v:build_internal_gear(*v),INTERNAL_INPUT_KEYS,
              (64,.1,.015,math.radians(20),0,.2),(80,.15,.01,math.radians(25),.005,.3)),
         ]

@@ -1,5 +1,7 @@
 # Sketched Internal Gear — version 0.9
 
+Kuggkransens geometri gäller fortfarande. Från 0.12 ersätts den separata gamla Belt-funktionen av Timing Belt/Timing Cogwheel; hänvisningar till remmens wrapped-rack-modell nedan beskriver den historiska 0.9-implementationen.
+
 ## Omfattning
 
 En stel kuggkrans med invändiga evolventtänder från en mittpunkt i aktiv sketch. Name, Number Of Teeth, Module, Root Fillet Radius, Pressure Angle, Backlash och Back Thickness anges i dialogen. Pitch Diameter visas som information. Samma sex parameterfält som Belt används, men tandflankerna beräknas med en annan modell.

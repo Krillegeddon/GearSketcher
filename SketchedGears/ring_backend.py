@@ -1,4 +1,4 @@
-"""Shared native annular sketch backend for belts and internal gears."""
+"""Native radial sketch backend for timing belts, timing cogwheels and internal gears."""
 import json
 
 import adsk.core
@@ -8,7 +8,7 @@ from .fusion_backend import prepare_inputs,ATTRIBUTE_GROUP
 from .naming import validate_gear_name
 
 
-def create_ring(design,sketch,center,values,expressions,name,*,builder,input_keys,kind,profile,local_inputs=True):
+def create_ring(design,sketch,center,values,expressions,name,*,builder,input_keys,kind,profile,local_inputs=True,outer_circle=True):
     if design.designType != adsk.fusion.DesignTypes.ParametricDesignType:
         raise ValueError('Enable Capture Design History before creating an annular sketch.')
     if center.parentSketch != sketch or abs(center.geometry.z) > 1e-6:
@@ -42,8 +42,8 @@ def create_ring(design,sketch,center,values,expressions,name,*,builder,input_key
         return result
 
     # Follow expression dependencies, reusing earlier coordinate dimensions.
-    # Internal involute flanks precede their fillet centre; wrapped-rack helper
-    # dimensions precede the polar mapping. Both graphs retain short expressions.
+    # Internal involute flanks precede their fillet centre. Timing profiles use
+    # their direct radial graph. Both retain short persisted expressions.
     order = {spec.name:i for i,spec in enumerate(shape.parameters)}
     for pair in sorted(set(shape.helper_points+shape.points),key=lambda p:order[p[0]]):
         point(pair)
@@ -57,7 +57,10 @@ def create_ring(design,sketch,center,values,expressions,name,*,builder,input_key
     if not constraints.addCircularPattern(pattern):
         raise RuntimeError('Fusion could not create the circular tooth pattern.')
 
-    for key,construction,tag in (('rp',True,'pitch-circle'),('outer_radius',False,'belt-back' if kind == 'belt' else 'outer-circle')):
+    circles = [('rp',True,'pitch-circle')]
+    if outer_circle:
+        circles.append(('outer_radius',False,'outer-circle'))
+    for key,construction,tag in circles:
         radius = shape.values[shape.name(key)]
         circle = sketch.sketchCurves.sketchCircles.addByCenterRadius(center,radius)
         circle.isConstruction = construction
@@ -67,14 +70,18 @@ def create_ring(design,sketch,center,values,expressions,name,*,builder,input_key
             raise RuntimeError('Fusion could not create an annular-profile circle dimension.')
         dim.parameter.expression = f'2*({compiler.expression(shape.name(key))})'
         circle.attributes.add(ATTRIBUTE_GROUP,prefix,tag)
-    metadata = {'schema':7 if kind == 'internal-gear' else 6,'kind':kind,'prefix':prefix,'name':prefix,
-                'inputs':{key:shape.name(key) for key in input_keys},
-                'profile':profile,'backlashConvention':('pitch-circle-tooth-thinning-per-internal-gear'
-                    if kind == 'internal-gear' else 'pitch-line-tooth-thinning-per-belt'),
-                'thicknessConvention':'radial-material-outside-root-circle'}
+    metadata = {'schema':7 if kind == 'internal-gear' else 9,'kind':kind,'prefix':prefix,'name':prefix,
+                'inputs':{key:shape.name(key) for key in input_keys},'profile':profile}
+    if kind == 'internal-gear':
+        metadata.update(backlashConvention='pitch-circle-tooth-thinning-per-internal-gear',
+                        thicknessConvention='radial-material-outside-root-circle')
+    elif kind == 'timing-belt':
+        metadata.update(pitchLine='backing-midline',thicknessConvention='backing-excluding-teeth')
+    elif kind == 'timing-cogwheel':
+        metadata.update(clearanceConvention='radial-and-pitch-line-per-side',pitchLine='source-belt-midline')
     from .sketch_storage import attach_storage
     attach_storage(metadata,records,center)
     sketch.attributes.add(ATTRIBUTE_GROUP,prefix,json.dumps(metadata))
     center.attributes.add(ATTRIBUTE_GROUP,prefix,'center')
-    seed[0].attributes.add(ATTRIBUTE_GROUP,prefix,'belt-master-tooth' if kind == 'belt' else 'internal-gear-master-tooth')
+    seed[0].attributes.add(ATTRIBUTE_GROUP,prefix,kind+'-master-tooth')
     return prefix

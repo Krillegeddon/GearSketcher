@@ -1,0 +1,9 @@
+{
+  "autodeskProduct": "Fusion",
+  "type": "script",
+  "author": "SketchedGears",
+  "description": {"": "One Timing Belt definition, 12T/200T Timing Cogwheels and linked Extrude volume checks."},
+  "version": "0.12.0",
+  "supportedOS": "windows|mac",
+  "editEnabled": true
+}

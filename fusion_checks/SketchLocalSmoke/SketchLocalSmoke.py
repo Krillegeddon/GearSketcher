@@ -36,7 +36,7 @@ def run(context):
         changed_round = (80,.15,.006,math.radians(25),.005,.3)
         cases = [('spur-gear',create_gear,initial_round[:5],changed_round[:5]),
                  ('rack',create_rack,(10,.1,math.radians(20),0),(15,.15,math.radians(25),.005)),
-                 ('belt',create_belt,initial_round,changed_round),
+                 ('timing-belt',create_belt,(64,.2,.2,.12),(96,.15,.15,.09)),
                  ('internal-gear',create_internal_gear,initial_round,changed_round)]
         for i,(kind,creator,initial,changed) in enumerate(cases):
             sketch = component.sketches.add(component.xYConstructionPlane)
@@ -62,7 +62,7 @@ def run(context):
             tokens = [d.entityToken for d in sketch.sketchDimensions]
             if metadata['storage'] != 'sketch-dimensions-v1':
                 raise AssertionError('Local storage metadata is missing.')
-            desired_loops = 2 if kind in ('belt','internal-gear') else 1
+            desired_loops = 2 if kind in ('timing-belt','internal-gear') else 1
             profiles = [p for p in sketch.profiles if p.profileLoops.count == desired_loops]
             if len(profiles) != 1:
                 raise AssertionError('Expected one solid profile for '+kind)
@@ -83,7 +83,7 @@ def run(context):
                     expected = expected_volume(int(z),m,f,1.0,math.degrees(a),b)
                 elif kind == 'rack':
                     expected = rack_volume(values,.5,1.0)
-                elif kind == 'belt':
+                elif kind == 'timing-belt':
                     expected = belt_area(values)
                 else:
                     expected = ring_area(values)
@@ -101,7 +101,7 @@ def run(context):
                     raise AssertionError('An original dimension was lost during editing.')
             results.append(kind+': creation, edit, Extrude volume and zero User Parameters OK')
         app.userInterface.messageBox('Sketch-local checks passed:\n'+'\n'.join(results)+
-            '\n\nThe new unsaved document remains open. Edit each sketch to test the cog handles.')
+            '\n\nThe new unsaved document remains open. Edit each sketch and use Edit SketchedGears Object to test the dialog.')
     except Exception:
         app.userInterface.messageBox('Sketch-local check failed:\n'+traceback.format_exc())
     finally:

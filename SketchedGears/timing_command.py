@@ -1,0 +1,158 @@
+"""Sketched Timing Cogwheel: centre + independent timing profile inputs."""
+import traceback
+import adsk.core
+import adsk.fusion
+from .fusion_backend import next_prefix
+from .naming import validate_gear_name
+from .timing_backend import create_timing_wheel
+from .belt_geometry import build_timing_wheel_from_inputs,TIMING_WHEEL_INPUT_KEYS
+
+COMMAND_ID = 'SketchedGears_CreateTimingCogwheel'
+_handlers = []
+_sessions = []
+
+
+def connect(event,handler,storage):
+    event.add(handler);storage.append(handler)
+
+
+def log():
+    adsk.core.Application.get().log(traceback.format_exc())
+
+
+class Session:
+    def __init__(self,command,sketch,design,selected):
+        self.command,self.sketch,self.design,self.selected = command,sketch,design,selected
+        self.handlers = []
+        inputs = command.commandInputs
+        command.setDialogInitialSize(410,480)
+        self.name = inputs.addStringValueInput('name','Name',next_prefix(design))
+        self.center = inputs.addSelectionInput('center','Center Point','Select the timing cogwheel centre in the active sketch')
+        self.center.addSelectionFilter('SketchPoints');self.center.setSelectionLimits(1,1)
+        self.entries = {}
+        for key,label,unit,default in (
+                ('teeth','Number Of Teeth','','12'),
+                ('module','Module','mm','5 mm / PI'),
+                ('thickness','Belt Thickness','mm','2 mm'),
+                ('tooth_height','Tooth Height','mm','1.2 mm'),
+                ('clearance','Clearance','mm','0.1 mm')):
+            self.entries[key] = inputs.addValueInput(key,label,unit,adsk.core.ValueInput.createByString(default))
+        self.entries['thickness'].tooltip = 'Backing thickness, excluding teeth. Match the belt: half this value offsets the wheel lands below the pitch circle.'
+        self.entries['clearance'].tooltip = 'Radial clearance plus per-side groove widening on the pitch line.'
+        inputs.addTextBoxCommandInput('profile','','Trapezoidal · Independent inputs.\nMatch Module, Belt Thickness and Tooth Height to your belt. User Parameter expressions are supported.',3,True)
+        self.status = inputs.addTextBoxCommandInput('status','','',4,True)
+        connect(command.activate,Activate(self),self.handlers)
+        connect(command.preSelect,PreSelect(self),self.handlers)
+        connect(command.validateInputs,Validate(self),self.handlers)
+        connect(command.inputChanged,Changed(self),self.handlers)
+        connect(command.execute,Execute(self),self.handlers)
+        connect(command.destroy,Destroy(self),self.handlers)
+
+    def read(self):
+        name = validate_gear_name(self.name.value,(p.name for p in self.design.allParameters))
+        if self.center.selectionCount != 1:
+            raise ValueError('Select a centre point in the active sketch.')
+        center = adsk.fusion.SketchPoint.cast(self.center.selection(0).entity)
+        if not center or center.parentSketch != self.sketch or abs(center.geometry.z)>1e-6:
+            raise ValueError('Select a centre point on the active sketch plane.')
+        values,expressions = [],{}
+        for key in TIMING_WHEEL_INPUT_KEYS:
+            entry = self.entries[key]
+            unit = '' if key == 'teeth' else 'mm'
+            if not entry.isValidExpression or not self.design.unitsManager.isValidExpression(entry.expression,unit):
+                raise ValueError('Enter a valid expression for '+entry.name+'.')
+            values.append(self.design.unitsManager.evaluateExpression(entry.expression,unit))
+            expressions[key] = entry.expression
+        shape = build_timing_wheel_from_inputs(values,prefix=name)
+        return center,values,expressions,shape
+
+    def validate(self):
+        try:
+            _,_,_,shape = self.read()
+            self.status.text = (f"Pitch: {shape.values[shape.name('linear_pitch')]*10:.6g} mm\n"
+                f"Pitch Diameter: {shape.values[shape.name('pitch')]*10:.6g} mm")
+            return True
+        except ValueError as error:
+            self.status.text = str(error)
+        except Exception:
+            self.status.text = 'Could not validate timing cogwheel. Check the Fusion log.';log()
+        return False
+
+
+class Activate(adsk.core.CommandEventHandler):
+    def __init__(self,s):super().__init__();self.s=s
+    def notify(self,args):
+        if self.s.selected and self.s.selected.isValid and self.s.center.selectionCount == 0:
+            self.s.center.addSelection(self.s.selected)
+        self.s.selected = None
+
+
+class PreSelect(adsk.core.SelectionEventHandler):
+    def __init__(self,s):super().__init__();self.s=s
+    def notify(self,args):
+        p = adsk.fusion.SketchPoint.cast(args.selection.entity)
+        args.isSelectable = bool(p and p.parentSketch == self.s.sketch)
+
+
+class Validate(adsk.core.ValidateInputsEventHandler):
+    def __init__(self,s):super().__init__();self.s=s
+    def notify(self,args):args.areInputsValid=self.s.validate()
+
+
+class Changed(adsk.core.InputChangedEventHandler):
+    def __init__(self,s):super().__init__();self.s=s
+    def notify(self,args):
+        if args.input and args.input.id in ('module','thickness','tooth_height','teeth','clearance','center','name'):
+            self.s.validate()
+
+
+class Execute(adsk.core.CommandEventHandler):
+    def __init__(self,s):super().__init__();self.s=s
+    def notify(self,args):
+        try:
+            center,values,expressions,shape = self.s.read()
+            create_timing_wheel(self.s.design,self.s.sketch,center,values,expressions,shape.prefix)
+        except Exception as error:
+            args.executeFailed=True;args.executeFailedMessage=str(error);log()
+
+
+class Destroy(adsk.core.CommandEventHandler):
+    def __init__(self,s):super().__init__();self.s=s
+    def notify(self,args):
+        if self.s in _sessions:_sessions.remove(self.s)
+        self.s.handlers.clear()
+
+
+class Created(adsk.core.CommandCreatedEventHandler):
+    def notify(self,args):
+        try:
+            app=adsk.core.Application.get()
+            sketch=adsk.fusion.Sketch.cast(app.activeEditObject);design=adsk.fusion.Design.cast(app.activeProduct)
+            if not sketch or not design:
+                raise ValueError('Start editing a sketch before creating a Timing Cogwheel.')
+            if design.designType != adsk.fusion.DesignTypes.ParametricDesignType:
+                raise ValueError('Enable Capture Design History first.')
+            active=app.userInterface.activeSelections
+            selected=adsk.fusion.SketchPoint.cast(active.item(0).entity) if active.count==1 else None
+            if selected and selected.parentSketch != sketch:selected=None
+            _sessions.append(Session(args.command,sketch,design,selected))
+        except Exception as error:
+            args.command.isOKButtonVisible=False
+            args.command.commandInputs.addTextBoxCommandInput('error','',str(error),4,True);log()
+
+
+def register(ui,panel):
+    definition=ui.commandDefinitions.itemById(COMMAND_ID)
+    if not definition:
+        definition=ui.commandDefinitions.addButtonDefinition(COMMAND_ID,'Sketched Timing Cogwheel','Create a standalone timing cogwheel from module and trapezoidal profile dimensions.')
+    connect(definition.commandCreated,Created(),_handlers)
+    if not panel.controls.itemById(COMMAND_ID):panel.controls.addCommand(definition)
+
+
+def unregister(ui,panel):
+    if panel:
+        control=panel.controls.itemById(COMMAND_ID)
+        if control:control.deleteMe()
+    definition=ui.commandDefinitions.itemById(COMMAND_ID)
+    if definition:definition.deleteMe()
+    _sessions.clear();_handlers.clear()

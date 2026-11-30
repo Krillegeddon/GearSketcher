@@ -57,6 +57,17 @@ class FakeDesign:
     def findEntityByToken(self,token):
         return self.entities.get(token,[])
 
+    def findAttributes(self,group,name):
+        found=[]
+        for entities in self.entities.values():
+            for sketch in entities:
+                if not hasattr(sketch,'sketchDimensions'):continue
+                for (g,n),attribute in sketch.attributes.data.items():
+                    if g==group and (not name or n==name):
+                        attribute.parent=sketch
+                        found.append(attribute)
+        return found
+
     def modifyParameters(self,parameters,values):
         if not self.accept_changes:
             return False
@@ -69,13 +80,17 @@ class FakeDesign:
 class FakeSketch:
     def __init__(self,design):
         self.attributes = Attributes()
+        self.entityToken = 'sketch'+str(len(design.entities))
+        self.name = self.entityToken
+        self.isValid = True
+        design.entities[self.entityToken] = [self]
         self.circles,self.dimensions = [],[]
         self.design = design
         self.sketchCurves = SimpleNamespace(sketchCircles=SimpleNamespace(addByCenterRadius=self.circle))
         self.sketchDimensions = SimpleNamespace(addDiameterDimension=self.dimension)
-        self.anchor = SimpleNamespace(geometry=SimpleNamespace(x=0,y=0,z=0),entityToken='anchor',
+        self.anchor = SimpleNamespace(geometry=SimpleNamespace(x=0,y=0,z=0),entityToken=self.entityToken+'anchor',
                                       parentSketch=self,isValid=True)
-        design.entities['anchor'] = [self.anchor]
+        design.entities[self.anchor.entityToken] = [self.anchor]
 
     def circle(self,anchor,radius):
         result = SimpleNamespace(attributes=Attributes(),isConstruction=False,radius=radius)
@@ -83,7 +98,7 @@ class FakeSketch:
         return result
 
     def dimension(self,circle,position):
-        result = SimpleNamespace(parameter=Parameter(),entityToken='dim'+str(len(self.dimensions)),
+        result = SimpleNamespace(parameter=Parameter(),entityToken=self.entityToken+'dim'+str(len(self.dimensions)),
                                   parentSketch=self,isValid=True)
         self.dimensions.append(result)
         self.design.entities[result.entityToken] = [result]
@@ -120,7 +135,7 @@ class SketchStorageTests(unittest.TestCase):
     def test_all_four_creators_store_only_native_dimensions(self):
         for shape,kind,keys in ((build_tooth(24,.1,.004),'spur-gear',INPUT_KEYS),
                                (build_rack(10,.1,.5),'rack',RACK_INPUT_KEYS),
-                               (build_belt(64,.1,.015),'belt',BELT_INPUT_KEYS),
+                               (build_belt(64,.1,.1,.06),'timing-belt',BELT_INPUT_KEYS),
                                (build_internal_gear(64,.1,.015),'internal-gear',INTERNAL_INPUT_KEYS)):
             design,sketch,metadata,compiler = self.make_object(shape,kind,keys)
             self.assertEqual(len(sketch.dimensions),len(keys))

@@ -1,0 +1,9 @@
+{
+  "autodeskProduct": "Fusion",
+  "type": "script",
+  "author": "SketchedGears",
+  "description": {"": "Timing Distance Lines follow native model-parameter changes without callbacks."},
+  "version": "0.13.0",
+  "supportedOS": "windows|mac",
+  "editEnabled": true
+}

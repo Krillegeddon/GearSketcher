@@ -10,6 +10,17 @@ from .local_parameters import InputCodec,STORAGE,literal
 
 from .identity import ATTRIBUTE_GROUP
 
+DISTANCE_GROUP = "SketchedGearsTimingDistance"
+
+
+def _distance_metadata(metadata):
+    metadata.setdefault("prefix","TimingDistance"+metadata["id"])
+    metadata.setdefault("name","Distance Line "+metadata["id"][:6])
+    metadata.setdefault("storage",STORAGE)
+    metadata.setdefault("inputs",{k:v["parameter"] for k,v in metadata["inputRecords"].items()})
+    return metadata
+
+
 
 def create_sketch_inputs(design,sketch,anchor,shape,expressions,input_keys):
     compiler = InlineExpressions(shape.parameters,[shape.name(k) for k in input_keys])
@@ -56,11 +67,22 @@ def objects(sketch):
             continue
         if isinstance(metadata,dict) and metadata.get('storage') == STORAGE:
             result.append(metadata)
+    for attr in sketch.attributes.itemsByGroup(DISTANCE_GROUP) or []:
+        try:
+            metadata = json.loads(attr.value)
+        except (ValueError,TypeError):
+            continue
+        if isinstance(metadata,dict) and metadata.get('kind') == 'timing-distance-line':
+            result.append(_distance_metadata(metadata))
     return sorted(result,key=lambda m:m['name'].casefold())
 
 
 def load_object(sketch,prefix):
     attr = sketch.attributes.itemByName(ATTRIBUTE_GROUP,prefix)
+    if not attr and prefix.startswith('TimingDistance'):
+        attr = sketch.attributes.itemByName(DISTANCE_GROUP,prefix[len('TimingDistance'):])
+        if attr:
+            return _distance_metadata(json.loads(attr.value))
     if not attr:
         raise ValueError('This SketchedGears object no longer exists.')
     metadata = json.loads(attr.value)
@@ -96,7 +118,7 @@ def read_inputs(design,sketch,metadata):
         codec = InputCodec(record['unit'],record['offset'],record['scale'])
         value = codec.decode_value(parameter_for(design,sketch,record).value)
         # Dimensions carry floating-point lengths; keep tooth counts integral.
-        if key == 'teeth' and math.isclose(value,round(value),abs_tol=1e-8,rel_tol=0):
+        if key.endswith('teeth') and math.isclose(value,round(value),abs_tol=1e-8,rel_tol=0):
             value = round(value)
         values[key] = value
         source = record['expression']
@@ -111,9 +133,13 @@ def read_inputs(design,sketch,metadata):
 def build_edited_shape(design,sketch,metadata,values):
     from .geometry import build_tooth_from_inputs,INPUT_KEYS
     from .rack_geometry import build_rack_from_inputs,RACK_INPUT_KEYS
-    from .belt_geometry import build_belt_from_inputs,BELT_INPUT_KEYS
+    from .belt_geometry import build_belt_from_inputs,BELT_INPUT_KEYS,build_timing_wheel_from_inputs,TIMING_WHEEL_INPUT_KEYS
     from .internal_geometry import build_internal_gear_from_inputs,INTERNAL_INPUT_KEYS
     prefix,kind = metadata['prefix'],metadata['kind']
+    if kind == 'timing-distance-line':
+        from .distance_geometry import distance_input_shape,DISTANCE_INPUT_KEYS
+        resolve(design,sketch,metadata['lineToken'])
+        return distance_input_shape([values[k] for k in DISTANCE_INPUT_KEYS],prefix)
     if kind == 'rack':
         from .rack_backend import read_references
         refs = {k:resolve(design,sketch,t) for k,t in metadata['referenceTokens'].items()}
@@ -121,7 +147,8 @@ def build_edited_shape(design,sketch,metadata,values):
         frame = read_references(native_sketch,refs['pitch_line'],refs['start'],refs['back'])
         return build_rack_from_inputs([values[k] for k in RACK_INPUT_KEYS],frame.back_height,prefix)
     builder,keys = {'spur-gear':(build_tooth_from_inputs,INPUT_KEYS),
-                    'belt':(build_belt_from_inputs,BELT_INPUT_KEYS),
+                    'timing-belt':(build_belt_from_inputs,BELT_INPUT_KEYS),
+                    'timing-cogwheel':(build_timing_wheel_from_inputs,TIMING_WHEEL_INPUT_KEYS),
                     'internal-gear':(build_internal_gear_from_inputs,INTERNAL_INPUT_KEYS)}[kind]
     resolve(design,sketch,metadata['anchorToken'])
     return builder([values[k] for k in keys],prefix)
@@ -151,5 +178,8 @@ def edit_object(design,sketch,prefix,expressions):
         record['expression'] = sources[key]
         record['parameter'] = parameters[key].name
         metadata['inputs'][key] = parameters[key].name
-    sketch.attributes.add(ATTRIBUTE_GROUP,prefix,json.dumps(metadata))
+    if metadata['kind'] == 'timing-distance-line':
+        sketch.attributes.add(DISTANCE_GROUP,metadata['id'],json.dumps(metadata))
+    else:
+        sketch.attributes.add(ATTRIBUTE_GROUP,prefix,json.dumps(metadata))
     return metadata

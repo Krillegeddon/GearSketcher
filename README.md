@@ -1,5 +1,7 @@
 # SketchedGears
 
+Ny utvecklingssession: läs [överlämningen och aktuell projektstatus](docs/session-handoff.md) först.
+
 **Version 0.14.3 — SketchedGears**, med den experimentella sketch-local-editorn. Nya objekt lagrar inmatningarna som sketchmått och redigeras via **Create → Sketched Gears → Edit SketchedGears Object**. Inga User Parameters skapas av Create-kommandona. [Prova experimentet och läs begränsningarna](docs/sketch-local-editor.md). Äldre objekt konverteras inte automatiskt.
 
 Alla kommandon är samlade under **Sketch → Create → Sketched Gears**.

@@ -1,10 +1,10 @@
 # Överlämning: SketchedGears, version 1-funktionsomfång
 
-Uppdaterad 2026-11-30. Läs detta först i en ny session och läs därefter koden för den funktion som ska ändras.
+Uppdaterad 2026-12-01. Läs detta först i en ny session och läs därefter koden för den funktion som ska ändras.
 
 ## Läget vid överlämningen
 
-Användaren betraktar funktionerna för version 1 som tämligen klara och kommer ge nästa session en ny uppgift. **Manifestets faktiska version är fortfarande 0.14.3.** Ingen ändring till 1.0, publicering eller release har beställts. Gör inte detta automatiskt.
+Användaren betraktar funktionerna för version 1 som tämligen klara och kommer ge nästa session en ny uppgift. **Manifestets faktiska version är nu 0.14.4.** Ingen ändring till 1.0, publicering eller release har beställts. Gör inte detta automatiskt.
 
 Skrivaren har gått sönder. Fullständiga fysiska prov, särskilt nya TPU-remmen och timing-hjulen, är därför uppskjutna. Lokala tester innebär inte att Fusion eller utskrift är verifierad.
 
@@ -44,17 +44,19 @@ Distance Line registreras sist för att isolera importfel men placeras uttryckli
 
 Menyn har ID `SketchedGears_Menu` i `SketchCreatePanel`. Registreringsfunktionerna får dropdownen som sin `panel`-parameter, eftersom både panel och dropdown erbjuder `.controls`. `stop()` avregistrerar kommandon och tar bort undermenyn.
 
-Vanliga create-dialoger har namn; giltiga namn börjar med bokstav och innehåller bokstäver/siffror/underscore. Namnet blir objektets prefix och används för modellmått. Distance Line har inget namn-fält och listas automatiskt som `Distance Line <sex första tecken av id>`.
+Från **0.14.4** har inga Create-dialoger Name-fält. Cogwheel, Rack, Belt, Timing Cogwheel och Internal Gear anropar next_prefix(design) internt när indata läses; det väljer ledigt prefix utifrån befintliga modellparametrar. Native inmatningsmått reserverar prefixet. Distance Line har sedan tidigare inget Name-fält. Editorn har kvar Object-lista och Pick Object; befintlig metadata.name/prefix är interna identiteter, inte användarindata. Backend-API:ernas prefixargument finns kvar för intern säker identifiering och smoke-tester.
+
+104 lokala tester passerar efter ändringen. Ingen ny native Fusion-körning har gjorts. Nytt installationspaket: `dist/SketchedGears-0.14.4.zip`, byggt med `python3 tools/package.py`, utan bytekodscacher. Ingen commit/push/release. Skapa inte om användarens egna gemensamma parametrar eller ändra profilmatematik för denna UI-ändring.
 
 ## Funktioner och indata
 
 | Funktion | Geometrival och numeriska indata |
 | --- | --- |
-| Cogwheel | Mittpunkt, namn; teeth, module, fillet, pressure_angle, backlash |
-| Rack | Pitch Line, Start Point på linjen, Back Point; namn; teeth, module, pressure_angle, backlash |
-| Internal Gear | Mittpunkt, namn; teeth, module, fillet, pressure_angle, backlash, back_thickness |
-| Timing Belt | Mittpunkt, namn; teeth, module, thickness, tooth_height |
-| Timing Cogwheel | Mittpunkt, namn; teeth, clearance, module, thickness, tooth_height |
+| Cogwheel | Mittpunkt; teeth, module, fillet, pressure_angle, backlash |
+| Rack | Pitch Line, Start Point på linjen, Back Point; teeth, module, pressure_angle, backlash |
+| Internal Gear | Mittpunkt; teeth, module, fillet, pressure_angle, backlash, back_thickness |
+| Timing Belt | Mittpunkt; teeth, module, thickness, tooth_height |
+| Timing Cogwheel | Mittpunkt; teeth, clearance, module, thickness, tooth_height |
 | Timing Distance Line | Befintlig rak lokal linje; module, belt_teeth, wheel_one_teeth, wheel_two_teeth |
 
 Ordningen ovan för numeriska nycklar är backendens inputordning, inte alltid dialogens synliga ordning. Behåll kopplingen mellan de första shape-parametrarna och respektive `*_INPUT_KEYS`.
@@ -154,7 +156,7 @@ Windows-installation är normalt `%APPDATA%\Autodesk\Autodesk Fusion 360\API\Add
 
 Vid vanlig uppdatering kan stop/start av addinet räcka, men Python-moduler kan ligga kvar. Vid startup/import/cachefel: stäng Fusion helt, ersätt installationsmappen med en ren kopia, starta igen. Vid skadad kopia bör filerna extraheras från arkiv i Windows, inte blandas med gamla filer.
 
-Senast skapade verifierade installationsarkiv: `/tmp/SketchedGears-0.14.3.zip`. Det innehåller addin-mappen, inga bytekodscacher; alla arkiverade Python-filer parsades och ZIP CRC verifierades. **/tmp är temporärt**, återskapa arkivet från aktuella källfiler vid behov. Det är ingen GitHub-release. ZIP:en skapades efter senaste kodändringen för edit av Distance Line.
+Tidigare verifierat installationsarkiv: `/tmp/SketchedGears-0.14.3.zip`. Aktuellt arkiv är `dist/SketchedGears-0.14.4.zip`. Det innehåller addin-mappen, inga bytekodscacher; alla arkiverade Python-filer parsades och ZIP CRC verifierades. **/tmp är temporärt**, återskapa arkivet från aktuella källfiler vid behov. Det är ingen GitHub-release. ZIP:en skapades efter senaste kodändringen för edit av Distance Line.
 
 ## Fortsatt provning och nästa session
 

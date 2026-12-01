@@ -4,7 +4,7 @@ Kuggkransens geometri gäller fortfarande. Från 0.12 ersätts den separata gaml
 
 ## Omfattning
 
-En stel kuggkrans med invändiga evolventtänder från en mittpunkt i aktiv sketch. Name, Number Of Teeth, Module, Root Fillet Radius, Pressure Angle, Backlash och Back Thickness anges i dialogen. Pitch Diameter visas som information. Samma sex parameterfält som Belt används, men tandflankerna beräknas med en annan modell.
+En stel kuggkrans med invändiga evolventtänder från en mittpunkt i aktiv sketch. Number Of Teeth, Module, Root Fillet Radius, Pressure Angle, Backlash och Back Thickness anges i dialogen. Pitch Diameter visas som information. Samma sex parameterfält som Belt används, men tandflankerna beräknas med en annan modell.
 
 Inga ändringar görs i befintliga skapade objekt. Ringens material extruderas mellan den tandade innerkonturen och yttercirkeln. Mittområdet är också en sluten profil, men är inte kuggkransen.
 

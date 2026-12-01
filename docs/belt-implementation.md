@@ -4,7 +4,7 @@
 
 **Sketched Timing Belt** ersätter Sketched Belt. **Sketched Timing Cogwheel** är en ny funktion för remdrift. Det vanliga Cogwheel, Rack och Internal Gear behåller sin tidigare matematik. Timing-familjen ska inte kombineras med deras profiler.
 
-Belt väljer mittpunkt, namn, Module, Number Of Teeth, Thickness och Tooth Height. Tooth Profile är skrivskyddat **Trapezoidal**. Timing Cogwheel väljer egen mittpunkt, namn, Number Of Teeth, Module, Belt Thickness, Tooth Height och Clearance. Alla inmatningar är fristående; ingen remreferens sparas. Gemensamma User Parameter-uttryck kan anges manuellt i motsvarande fält.
+Belt väljer mittpunkt, Module, Number Of Teeth, Thickness och Tooth Height. Tooth Profile är skrivskyddat **Trapezoidal**. Timing Cogwheel väljer egen mittpunkt, Number Of Teeth, Module, Belt Thickness, Tooth Height och Clearance. Alla inmatningar är fristående; ingen remreferens sparas. Gemensamma User Parameter-uttryck kan anges manuellt i motsvarande fält.
 
 Modul används som ett praktiskt sätt att ange delningen `p=πm`. Industriella timing-profiler anges normalt med delning och en bestämd profilfamilj; valfri modul, ryggtjocklek och tandhöjd är ingen standardiserad T5- eller GT2-produkt.
 

@@ -3,7 +3,7 @@ import traceback
 import adsk.core
 import adsk.fusion
 from .fusion_backend import next_prefix
-from .naming import validate_gear_name
+
 from .timing_backend import create_timing_wheel
 from .belt_geometry import build_timing_wheel_from_inputs,TIMING_WHEEL_INPUT_KEYS
 
@@ -26,7 +26,6 @@ class Session:
         self.handlers = []
         inputs = command.commandInputs
         command.setDialogInitialSize(410,480)
-        self.name = inputs.addStringValueInput('name','Name',next_prefix(design))
         self.center = inputs.addSelectionInput('center','Center Point','Select the timing cogwheel centre in the active sketch')
         self.center.addSelectionFilter('SketchPoints');self.center.setSelectionLimits(1,1)
         self.entries = {}
@@ -49,7 +48,7 @@ class Session:
         connect(command.destroy,Destroy(self),self.handlers)
 
     def read(self):
-        name = validate_gear_name(self.name.value,(p.name for p in self.design.allParameters))
+        name = next_prefix(self.design)
         if self.center.selectionCount != 1:
             raise ValueError('Select a centre point in the active sketch.')
         center = adsk.fusion.SketchPoint.cast(self.center.selection(0).entity)

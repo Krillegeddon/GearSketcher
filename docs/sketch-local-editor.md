@@ -14,7 +14,7 @@ Starta om Fusion efter uppdatering från ikonversionen för att rensa dess redan
 
 ## Lagring
 
-Inga User Parameters skapas av Create-kommandona. Native modellparametrar finns fortfarande under respektive sketch, eftersom vanliga sketchmått driver geometrin. Metadata, namn, källuttryck och entitetsreferenser lagras i sketchens attribut. Ingen Custom Feature eller Preview-API behövs.
+Inga User Parameters skapas av Create-kommandona. Native modellparametrar finns fortfarande under respektive sketch, eftersom vanliga sketchmått driver geometrin. Metadata, intern identitet, källuttryck och entitetsreferenser lagras i sketchens attribut. Ingen Custom Feature eller Preview-API behövs.
 
 `local_parameters.py` kodar de logiska inmatningarna som positiva diametermått för construction-cirklar. För inmatning med index i används offset `o=0.05*(i+1) cm`:
 
@@ -45,3 +45,5 @@ Körbara Fusion-script finns i `fusion_checks/SketchLocalSmoke/` och `fusion_che
 5. Kontrollera att ingen kuggsymbol visas och att vanliga klick i sketchen inte öppnar editorn.
 
 Timing Distance Line redigeras med fyra egna indata: module, belt_teeth, wheel_one_teeth och wheel_two_teeth. Beräknat Centre Distance visas. Samma native inmatningsmått och längduttryck behålls; ingen hjälpcirkel eller linje återskapas.
+
+Från 0.14.4 skapas interna objektprefix automatiskt. Name-fältet är borttaget från alla Create-dialoger. Object-lista och Pick Object fungerar fortsatt; det behövs inget användarvalt namn.

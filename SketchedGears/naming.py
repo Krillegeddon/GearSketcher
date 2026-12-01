@@ -1,4 +1,4 @@
-"""Validation for gear names used as Fusion parameter prefixes."""
+"""Internal parameter-prefix allocation and validation (no user Name field)."""
 
 import re
 

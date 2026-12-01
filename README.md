@@ -2,7 +2,9 @@
 
 Ny utvecklingssession: läs [överlämningen och aktuell projektstatus](docs/session-handoff.md) först.
 
-**Version 0.14.3 — SketchedGears**, med den experimentella sketch-local-editorn. Nya objekt lagrar inmatningarna som sketchmått och redigeras via **Create → Sketched Gears → Edit SketchedGears Object**. Inga User Parameters skapas av Create-kommandona. [Prova experimentet och läs begränsningarna](docs/sketch-local-editor.md). Äldre objekt konverteras inte automatiskt.
+**Version 0.14.4 — SketchedGears**, med den experimentella sketch-local-editorn. Nya objekt lagrar inmatningarna som sketchmått och redigeras via **Create → Sketched Gears → Edit SketchedGears Object**. Inga User Parameters skapas av Create-kommandona. [Prova experimentet och läs begränsningarna](docs/sketch-local-editor.md). Äldre objekt konverteras inte automatiskt.
+
+**Från 0.14.4 finns inget Name-fält.** Objekten får automatiska interna ID:n, utan nya User Parameters. Redigera genom att välja objekt i editorn eller peka på dess centrum/startpunkt/märkta geometri. [Installationspaket](dist/SketchedGears-0.14.4.zip).
 
 Alla kommandon är samlade under **Sketch → Create → Sketched Gears**.
 
@@ -15,7 +17,7 @@ Ett Python-add-in för Autodesk Fusion med sex skapandekommandon i en aktiv **2D
 - **Create → Sketched Gears → Sketched Timing Distance Line** – driver en linjelängd från modul, remtandantal och två hjultandantal.
 - **Create → Sketched Gears → Sketched Internal Gear** – stel kuggkrans med invändiga evolventtänder.
 
-För **Sketched Cogwheel**, ange ett **Name**, exempelvis `RockerGear`, och fem geometriparametrar:
+För **Sketched Cogwheel**, välj en mittpunkt och ange fem geometriparametrar:
 
 - **Number Of Teeth** – antal tänder, heltal 8–128 i första versionen.
 - **Module** – metrisk modul i mm, standard 1 mm. Positivt värde eller ett uttryck som refererar till en gemensam modulparameter.
@@ -58,7 +60,7 @@ Från version **0.7** har kuggstången skarpa rothörn. Fillet-fältet, rotavrun
 2. Skapa eller välj en **Start Point** på linjen. Den anger där första tandens stigande flank korsar pitch-linjen, inte konturens yttersta vänsterkant. Rothörnet ligger lite bakom punkten.
 3. Skapa eller välj en **Back Point** på kuggstångens baksida. Punkten måste ligga både vid sidan av pitch-linjen och framåt eller bakåt från startpunkten längs linjen.
 4. Öppna **Create → Sketched Gears → Sketched Rack** och välj linjen samt de två punkterna. Alla referenser måste finnas i samma aktiva sketch. De kan också förväljas.
-5. Ange **Name**, **Module**, **Number Of Teeth**, **Pressure Angle** och **Backlash**. Kuggstången stöder 1–128 tänder.
+5. Ange **Module**, **Number Of Teeth**, **Pressure Angle** och **Backlash**. Kuggstången stöder 1–128 tänder.
 6. Kontrollera riktningen som visas i dialogen och tryck OK. Avsluta sketchen och extrudera den slutna profilen om du vill.
 
 För en horisontell pitch-linje betyder en Back Point till höger om startpunkten att racken ritas åt höger. Till vänster betyder åt vänster. Ligger Back Point ovanför linjen pekar tänderna nedåt, och omvänt. Samma princip använder projektion längs/tvärs linjen när pitch-linjen är vertikal eller roterad; ordningen på linjens ändpunkter ändrar inte resultatet.
@@ -87,7 +89,7 @@ Skapa först **Create → Sketched Gears → Sketched Timing Belt** från en mit
 
 Pitch Diameter visas som information och avser ryggens mittlinje. Extrudera ringområdet mellan tandad innerkontur och yttercirkel. Remmens axiella bredd anger du med Extrude.
 
-Kör **Create → Sketched Gears → Sketched Timing Cogwheel** och välj mittpunkt, namn, **Number Of Teeth**, **Module**, **Belt Thickness**, **Tooth Height** och **Clearance** (default 0,1 mm). Ingen rem behöver finnas i dokumentet. Matcha modul, ryggtjocklek och tandhöjd mot remmen. Belt Thickness behövs eftersom delningslinjen ligger mitt i remryggen: hjulets tandtoppar ligger vid `pitch radius − belt thickness/2 − clearance`. Tandantalet på remmen behövs inte för hjulet.
+Kör **Create → Sketched Gears → Sketched Timing Cogwheel** och välj mittpunkt, **Number Of Teeth**, **Module**, **Belt Thickness**, **Tooth Height** och **Clearance** (default 0,1 mm). Ingen rem behöver finnas i dokumentet. Matcha modul, ryggtjocklek och tandhöjd mot remmen. Belt Thickness behövs eftersom delningslinjen ligger mitt i remryggen: hjulets tandtoppar ligger vid `pitch radius − belt thickness/2 − clearance`. Tandantalet på remmen behövs inte för hjulet.
 
 Båda timing-objekten stöder **8–512 tänder**, inom konturens giltighetsgränser. Remmen måste vara tillräckligt lång för hela banan. Timing Distance Line beräknar nominellt centrumavstånd separat.
 
@@ -114,7 +116,7 @@ Beräkningen gäller **öppen remdrift med två hjul**, utan spännrulle, korsad
 
 ## Sketched Internal Gear
 
-Från version **0.9** finns **Create → Sketched Gears → Sketched Internal Gear** för en stel kuggkrans. Välj en mittpunkt i aktiv sketch och ange **Name**, **Number Of Teeth**, **Module**, **Root Fillet Radius**, **Pressure Angle**, **Backlash** och **Back Thickness**. Standard är 64 tänder, modul 1 mm, rotradie 0,15 mm, tryckvinkel 20°, backlash 0 mm och baksidestjocklek 2 mm. **Pitch Diameter** visas som information.
+Från version **0.9** finns **Create → Sketched Gears → Sketched Internal Gear** för en stel kuggkrans. Välj en mittpunkt i aktiv sketch och ange **Number Of Teeth**, **Module**, **Root Fillet Radius**, **Pressure Angle**, **Backlash** och **Back Thickness**. Standard är 64 tänder, modul 1 mm, rotradie 0,15 mm, tryckvinkel 20°, backlash 0 mm och baksidestjocklek 2 mm. **Pitch Diameter** visas som information.
 
 Här används invändiga evolventflanker. Timing-systemet beskrivs separat ovan. **Back Thickness** är radiell materialtjocklek utanför tandrötterna. Välj ringområdet mellan tandkonturen och yttercirkeln när du extruderar. Sex sketchägda inmatningsmått gör värdena redigerbara efteråt via Edit SketchedGears Object.
 
@@ -126,7 +128,7 @@ Den här modellen kräver tandtoppar utanför baskretsen: vid 20° minst **34 t�
 
 ## Ändra efteråt
 
-Redigera sketchen och öppna **Create → Sketched Gears → Edit SketchedGears Object**. Välj objekt i **Object**-listan eller använd **Pick Object** för att välja dess mitt-/startpunkt eller märkt geometri. Ändra värdena och tryck OK. Namn och ursprungliga referenser behålls under redigering. Inga kuggsymboler ritas i sketchen.
+Redigera sketchen och öppna **Create → Sketched Gears → Edit SketchedGears Object**. Välj objekt i **Object**-listan eller använd **Pick Object** för att välja dess mitt-/startpunkt eller märkt geometri. Ändra värdena och tryck OK. Intern identitet och ursprungliga referenser behålls under redigering. Inga kuggsymboler ritas i sketchen.
 
 Värdena lagras i vanliga sketchmått, medan metadata och källuttryck sparas i sketchens attribut. Geometrin uppdateras av native dimensioner och mönster; konturen raderas inte eller återskapas. Inga User Parameters skapas. Modellparametrarna finns fortfarande under sketchen i Fusions parameterdialog. Extra construction-cirklar bär inmatningsmåtten och ska inte raderas.
 

@@ -5,7 +5,7 @@
 - `SketchedGears/SketchedGears.py`: add-in-livscykel, Sketch Create-knapp, preselection, dialog, validering och command transaction.
 - `SketchedGears/geometry.py`: fristående matematik, ett lokalt uttrycksnät och expansion till inline-uttryck. Inga Autodesk-importer.
 - `SketchedGears/fusion_backend.py`: User Parameters, styrande sketchmått, linjer, construction-geometri, CircularPatternConstraint och metadata.
-- `SketchedGears/naming.py`: validering av användarens namn och förslag på lediga standardnamn. Namnet används som parameterprefix och i metadata från version 0.3; gamla prefix fungerar fortfarande.
+- `SketchedGears/naming.py`: automatiska lediga interna prefix och validering av backend-prefix. Från 0.14.4 har användardialogerna inget Name-fält; prefix används endast för identitet, native mått och metadata.
 - `SketchedGears/rack_geometry.py`: rackprofil, riktning från tre referenser och rent matematiska valideringar.
 - `SketchedGears/rack_backend.py`: pitch-linjeanknytning, linjer med riktade koordinatmått, avläst baksideshöjd och RectangularPatternConstraint.
 - `SketchedGears/rack_command.py`: separat Sketched Rack-dialog och kommandolivscykel i samma add-in. Det befintliga kommandot heter nu Sketched Cogwheel men behåller sitt interna kommando-ID.

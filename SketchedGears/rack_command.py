@@ -7,7 +7,7 @@ import adsk.core
 import adsk.fusion
 
 from .fusion_backend import next_prefix
-from .naming import validate_gear_name
+
 from .rack_backend import create_rack,read_references
 from .rack_geometry import build_rack_from_inputs,MIN_RACK_TEETH,MAX_RACK_TEETH
 from .selection_flow import next_rack_selection
@@ -40,7 +40,6 @@ class Session:
         self.restoring_selections = True
         self.handling_input = False
         inputs = command.commandInputs
-        self.name = inputs.addStringValueInput("rackName","Name",next_prefix(design))
         self.pitch_line = inputs.addSelectionInput("pitchLine","Pitch Line","Select a straight line in the active sketch")
         self.pitch_line.addSelectionFilter("SketchLines")
         self.start = inputs.addSelectionInput("startPoint","Start Point","Select the first tooth's pitch crossing on the line")
@@ -88,7 +87,7 @@ class Session:
         return False
 
     def read(self):
-        name = validate_gear_name(self.name.value,(p.name for p in self.design.allParameters))
+        name = next_prefix(self.design)
         for selection in (self.pitch_line,self.start,self.back):
             if selection.selectionCount != 1:
                 raise ValueError("Select Pitch Line, Start Point and Back Point in the active sketch.")
@@ -192,7 +191,7 @@ class InputChanged(adsk.core.InputChangedEventHandler):
         changed = args.input.id
         # Updating text boxes also fires inputChanged. Exclude output fields and
         # guard reentrancy so focusing Back Point cannot bounce to Pitch Line.
-        if changed not in ("pitchLine","startPoint","backPoint","rackName","teeth","module","pressure_angle","backlash"):
+        if changed not in ("pitchLine","startPoint","backPoint","teeth","module","pressure_angle","backlash"):
             return
         s.handling_input = True
         try:

@@ -10,7 +10,7 @@ from .fusion_backend import next_prefix
 from .belt_backend import create_belt
 from .belt_geometry import MIN_TEETH, MAX_TEETH
 from .belt_geometry import build_belt_from_inputs
-from .naming import validate_gear_name
+
 
 
 COMMAND_ID = "SketchedGears_CreateTimingBelt"
@@ -32,8 +32,6 @@ class Session:
         self.selected = selected
         self.handlers = []
         inputs = command.commandInputs
-        self.gear_name = inputs.addStringValueInput("gearName", "Name", next_prefix(design))
-        self.gear_name.tooltip = "Object name, for example DriveBelt. Use letters, digits and underscores; start with a letter."
         self.center = inputs.addSelectionInput("center", "Center Point", "Select a point in the active sketch")
         self.center.addSelectionFilter("SketchPoints")
         self.center.setSelectionLimits(1, 1)
@@ -56,7 +54,7 @@ class Session:
         _connect(command.destroy, Destroy(self), self.handlers)
 
     def read(self):
-        name = validate_gear_name(self.gear_name.value, (p.name for p in self.design.allParameters))
+        name = next_prefix(self.design)
         if self.center.selectionCount != 1:
             raise ValueError("Select one center point in the active sketch.")
         center = adsk.fusion.SketchPoint.cast(self.center.selection(0).entity)

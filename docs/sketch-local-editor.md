@@ -5,7 +5,7 @@ Object values are stored in the sketch and changed through **Create → Edit Ske
 ## Usage
 
 1. Edit the sketch and open **Create → Edit SketchedGears Object**.
-2. Select an object in the **Object** list. The list supports Cogwheel, Rack, Internal Gear, Timing Belt, Timing Cogwheel and Timing Distance Line.
+2. Select an object in the **Object** list. The list supports Cogwheel, Rack, Internal Gear, Timing Belt, Timing Pulley and Timing Distance Line.
 3. Alternatively, click **Pick Object** and select its centre/start point or tagged SketchedGears geometry. A preselection before the menu command can also select the correct object.
 4. Change the inputs and press OK. The same contour lines and native pattern are preserved.
 5. Cancel makes no changes. Switching objects displays the new object's saved values; hidden fields are not part of the selected object's update.
@@ -30,7 +30,7 @@ Inputs remain native after disabling the add-in. The editing dialog itself requi
 
 ## Timing system
 
-Timing Belt has four independent inputs: teeth/module/thickness/tooth_height. Timing Cogwheel has five independent inputs: teeth/clearance/module/thickness/tooth_height. All appear in the editing dialog. No reference to a belt is saved. Shared User Parameter expressions can be entered manually. See the [timing model](belt-implementation.md).
+Timing Belt has four independent inputs: teeth/module/thickness/tooth_height. Timing Pulley has five independent inputs: teeth/clearance/module/thickness/tooth_height. All appear in the editing dialog. No reference to a belt is saved. Shared User Parameter expressions can be entered manually. See the [timing model](belt-implementation.md).
 
 ## Verification
 

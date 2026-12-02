@@ -1,4 +1,4 @@
-"""Native radial sketch backend for timing belts, timing cogwheels and internal gears."""
+"""Native radial sketch backend for timing belts, timing pulleys and internal gears."""
 import json
 
 import adsk.core

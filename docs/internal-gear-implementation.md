@@ -1,6 +1,6 @@
 # Sketched Internal Gear — version 0.9
 
-The ring gear geometry still applies. From 0.12, Timing Belt/Timing Cogwheel replaces the separate old Belt feature; references below to the belt's wrapped-rack model describe the historical 0.9 implementation.
+The ring gear geometry still applies. From 0.12, Timing Belt/Timing Pulley replaces the separate old Belt feature; references below to the belt's wrapped-rack model describe the historical 0.9 implementation.
 
 ## Scope
 

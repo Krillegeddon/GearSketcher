@@ -18,8 +18,8 @@ def outline(shape,z):
 def render():
     belt=build_belt(64,.2,.2,.12)
     definitions=[(belt,64,275,300,32,'64T Timing Belt'),
-                 (build_timing_wheel(12,.01,.2,.2,.12),12,690,265,80,'12T Timing Cogwheel'),
-                 (build_timing_wheel(200,.01,.2,.2,.12),200,1055,300,9,'200T Timing Cogwheel')]
+                 (build_timing_wheel(12,.01,.2,.2,.12),12,690,265,80,'12T Timing Pulley'),
+                 (build_timing_wheel(200,.01,.2,.2,.12),200,1055,300,9,'200T Timing Pulley')]
     svg=['<svg xmlns="http://www.w3.org/2000/svg" width="1310" height="620" viewBox="0 0 1310 620">',
          '<rect width="1310" height="620" fill="#f8fafc"/>',
          '<g font-family="sans-serif" fill="#172033"><text x="24" y="32" font-size="22">Matched timing family — mathematical preview</text>',

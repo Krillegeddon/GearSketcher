@@ -1,10 +1,10 @@
-# Timing Belt and Timing Cogwheel — version 0.14
+# Timing Belt and Timing Pulley — version 0.14
 
 ## Two matching products
 
-**Sketched Timing Belt** replaces Sketched Belt. **Sketched Timing Cogwheel** is a new feature for belt drives. The standard Cogwheel, Rack and Internal Gear retain their previous mathematics. The timing family must not be combined with their profiles.
+**Sketched Timing Belt** replaces Sketched Belt. **Sketched Timing Pulley** is a new feature for belt drives. The standard Cogwheel, Rack and Internal Gear retain their previous mathematics. The timing family must not be combined with their profiles.
 
-Belt takes a centre point, Module, Number Of Teeth, Thickness and Tooth Height. Tooth Profile is read-only **Trapezoidal**. Timing Cogwheel takes its own centre point, Number Of Teeth, Module, Belt Thickness, Tooth Height and Clearance. All inputs are independent; no belt reference is saved. Shared User Parameter expressions can be entered manually in the corresponding fields.
+Belt takes a centre point, Module, Number Of Teeth, Thickness and Tooth Height. Tooth Profile is read-only **Trapezoidal**. Timing Pulley takes its own centre point, Number Of Teeth, Module, Belt Thickness, Tooth Height and Clearance. All inputs are independent; no belt reference is saved. Shared User Parameter expressions can be entered manually in the corresponding fields.
 
 Module is a convenient way to specify pitch `p=πm`. Industrial timing profiles normally specify pitch and a defined profile family; arbitrary module, backing thickness and tooth height do not make a standardized T5 or GT2 product.
 
@@ -38,7 +38,7 @@ For a belt with N teeth:
 
 One period in the neutral line's arc coordinate runs from `x=-p/2` to `x=p/2`. Tooth root corners lie at `x=±w/2`; tip corners at `x=±w_tip/2`. The angle is `45°+x/R_belt`. Visible points lie in the first quadrant relative to the centre point. The pitch circle is construction geometry; the outer circle and toothed inner contour bound the belt material.
 
-For a Timing Cogwheel with z teeth:
+For a Timing Pulley with z teeth:
 
 `R_wheel = z*p/(2π) = zm/2`
 
@@ -64,7 +64,7 @@ This is a consistent **geometric bending model**, not a verified material model 
 
 ## Storage and editing
 
-Belt stores four sketch-owned input dimensions: teeth, module, thickness, tooth_height. Timing Cogwheel stores five: teeth, clearance, module, thickness, tooth_height. The pulley's thickness is belt backing thickness, not pulley body thickness. It is needed for `land_radius = R_wheel − thickness/2 − clearance`. This follows from the chosen centreline model for TPU. The belt tooth count is not needed for the pulley profile.
+Belt stores four sketch-owned input dimensions: teeth, module, thickness, tooth_height. Timing Pulley stores five: teeth, clearance, module, thickness, tooth_height. The pulley's thickness is belt backing thickness, not pulley body thickness. It is needed for `land_radius = R_wheel − thickness/2 − clearance`. This follows from the chosen centreline model for TPU. The belt tooth count is not needed for the pulley profile.
 
 No User Parameters are created automatically. Entered expressions such as `DriveModule` are saved and encoded in native sketch dimensions. The user can use the same User Parameter on several objects; otherwise the objects are independent. No source reference, global update event or timeline order between objects is needed.
 

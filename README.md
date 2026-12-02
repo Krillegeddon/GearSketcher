@@ -13,7 +13,7 @@ A Python add-in for Autodesk Fusion with six creation commands in an active **2D
 - **Create → Sketched Gears → Sketched Cogwheel** — gear from a centre point.
 - **Create → Sketched Gears → Sketched Rack** — rack from a pitch line, start point and back point.
 - **Create → Sketched Gears → Sketched Timing Belt** — trapezoidal belt definition and circular print layout.
-- **Create → Sketched Gears → Sketched Timing Cogwheel** — independent timing pulley from module, tooth count and belt profile dimensions.
+- **Create → Sketched Gears → Sketched Timing Pulley** — independent timing pulley from module, tooth count and belt profile dimensions.
 - **Create → Sketched Gears → Sketched Timing Distance Line** — drives a line length from module, belt tooth count and two pulley tooth counts.
 - **Create → Sketched Gears → Sketched Internal Gear** — rigid ring gear with internal involute teeth.
 
@@ -72,9 +72,9 @@ Direction and tooth side are chosen at creation. Native constraints are intended
 
 ![Mathematical rack preview, not a Fusion screenshot](docs/rack-preview.svg)
 
-## Sketched Timing Belt and Sketched Timing Cogwheel
+## Sketched Timing Belt and Sketched Timing Pulley
 
-Since version **0.12**, a separate timing system replaces the previous belt. **Sketched Cogwheel**, Rack and Internal Gear retain their standard tooth profiles. Use **Sketched Timing Cogwheel** for belt drives.
+Since version **0.12**, a separate timing system replaces the previous belt. **Sketched Cogwheel**, Rack and Internal Gear retain their standard tooth profiles. Use **Sketched Timing Pulley** for belt drives.
 
 First create **Create → Sketched Gears → Sketched Timing Belt** from a centre point:
 
@@ -88,7 +88,7 @@ First create **Create → Sketched Gears → Sketched Timing Belt** from a centr
 
 Pitch Diameter is displayed as information and refers to the backing's centreline. Extrude the ring region between the toothed inner contour and outer circle. Set the belt's axial width with Extrude.
 
-Run **Create → Sketched Gears → Sketched Timing Cogwheel** and select a centre point, **Number Of Teeth**, **Module**, **Belt Thickness**, **Tooth Height** and **Clearance** (default 0.1 mm). No belt needs to exist in the document. Match the module, backing thickness and tooth height to the belt. Belt Thickness is needed because the pitch line lies halfway through the backing: the pulley tooth tips lie at `pitch radius − belt thickness/2 − clearance`. The belt tooth count is not needed for the pulley.
+Run **Create → Sketched Gears → Sketched Timing Pulley** and select a centre point, **Number Of Teeth**, **Module**, **Belt Thickness**, **Tooth Height** and **Clearance** (default 0.1 mm). No belt needs to exist in the document. Match the module, backing thickness and tooth height to the belt. Belt Thickness is needed because the pitch line lies halfway through the backing: the pulley tooth tips lie at `pitch radius − belt thickness/2 − clearance`. The belt tooth count is not needed for the pulley.
 
 Both timing objects support **8–512 teeth**, within the contour's validity limits. The belt must be long enough for the entire path. Timing Distance Line calculates nominal centre distance separately.
 

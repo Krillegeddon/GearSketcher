@@ -42,7 +42,7 @@ class Session:
         self.tooth_height = inputs.addValueInput("tooth_height", "Tooth Height", "mm", adsk.core.ValueInput.createByString("1.2 mm"))
         self.thickness.tooltip = "Backing material thickness, excluding teeth. Pitch line is assumed at its midline."
         self.tooth_height.tooltip = "Radial tooth height below the backing inner surface. Must leave a positive trapezoidal tip width."
-        inputs.addTextBoxCommandInput("fixed", "Tooth Profile", "Trapezoidal · 40° included angle\nCustom profile family; use Sketched Timing Cogwheel.", 2, True)
+        inputs.addTextBoxCommandInput("fixed", "Tooth Profile", "Trapezoidal · 40° included angle\nCustom profile family; use Sketched Timing Pulley.", 2, True)
         self.status = inputs.addTextBoxCommandInput("status", "", "", 3, True)
         self.teeth.tooltip = f"Integer {MIN_TEETH}–{MAX_TEETH}. Sets belt pitch length, not the mating wheel size."
         self.module.tooltip = "Pitch = PI × Module. The default 5 mm / PI gives a 5 mm pitch."

@@ -23,7 +23,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -q
 - The product and GitHub repository are named **SketchedGears**, formerly GearSketcher. Repository: <https://github.com/Krillegeddon/SketchedGears>. The local working folder is now `/home/krillegeddon/source/SketchedGears` (renamed on 2026-12-02).
 - The add-in installation folder is the **`SketchedGears/` subfolder**, not the entire repository root.
 - No User Parameters should be created automatically. The user may create them and enter their names/expressions in our input fields.
-- All timing objects are now **completely independent**. Do not reintroduce belt references in Timing Cogwheel or object selection in Distance Line.
+- All timing objects are now **completely independent**. Do not reintroduce belt references in Timing Pulley or object selection in Distance Line.
 - No Custom Graphics, gear symbol or clickable icon should be drawn in the sketch. Editing uses the menu command.
 - The latest discussion about taller timing teeth ended with **keep the defaults**. Do not automatically change Tooth Height to 2 mm.
 - The user communicates in Swedish and appreciates concrete changes, brief replies and continued work without unnecessary confirmations.
@@ -35,16 +35,16 @@ All seven commands are in the active 2D sketch under **Sketch → Create → Ske
 1. Sketched Cogwheel
 2. Sketched Rack
 3. Sketched Timing Belt
-4. Sketched Timing Cogwheel
+4. Sketched Timing Pulley
 5. Sketched Timing Distance Line
 6. Sketched Internal Gear
 7. Edit SketchedGears Object
 
-Distance Line is registered last to isolate import errors, but explicitly placed directly after Timing Cogwheel using `addCommand(definition, 'SketchedGears_CreateTimingCogwheel', False)`.
+Distance Line is registered last to isolate import errors, but explicitly placed directly after Timing Pulley using `addCommand(definition, 'SketchedGears_CreateTimingCogwheel', False)`.
 
 The menu has ID `SketchedGears_Menu` in `SketchCreatePanel`. Registration functions receive the dropdown as their `panel` parameter, since both panels and dropdowns offer `.controls`. `stop()` unregisters commands and removes the submenu.
 
-Since **0.14.4**, no Create dialogs have a Name field. Cogwheel, Rack, Belt, Timing Cogwheel and Internal Gear call next_prefix(design) internally when reading inputs; it chooses an unused prefix based on existing model parameters. Native input dimensions reserve the prefix. Distance Line already had no Name field. The editor retains the Object list and Pick Object; existing metadata.name/prefix values are internal identities, not user inputs. Backend API prefix arguments remain for safe internal identification and smoke tests.
+Since **0.14.4**, no Create dialogs have a Name field. Cogwheel, Rack, Belt, Timing Pulley and Internal Gear call next_prefix(design) internally when reading inputs; it chooses an unused prefix based on existing model parameters. Native input dimensions reserve the prefix. Distance Line already had no Name field. The editor retains the Object list and Pick Object; existing metadata.name/prefix values are internal identities, not user inputs. Backend API prefix arguments remain for safe internal identification and smoke tests.
 
 104 local tests pass after the change. No new native Fusion run has been performed. New installation package: `dist/SketchedGears-0.14.4.zip`, built with `python3 tools/package.py`, without bytecode caches. No commit/push/release. Do not recreate the user's own shared parameters or change profile mathematics for this UI change.
 
@@ -56,7 +56,7 @@ Since **0.14.4**, no Create dialogs have a Name field. Cogwheel, Rack, Belt, Tim
 | Rack | Pitch Line, Start Point on the line, Back Point; teeth, module, pressure_angle, backlash |
 | Internal Gear | Centre point; teeth, module, fillet, pressure_angle, backlash, back_thickness |
 | Timing Belt | Centre point; teeth, module, thickness, tooth_height |
-| Timing Cogwheel | Centre point; teeth, clearance, module, thickness, tooth_height |
+| Timing Pulley | Centre point; teeth, clearance, module, thickness, tooth_height |
 | Timing Distance Line | Existing straight local line; module, belt_teeth, wheel_one_teeth, wheel_two_teeth |
 
 The numeric key order above is the backend input order, not always the dialog's visible order. Preserve the mapping between the first shape parameters and the respective `*_INPUT_KEYS`.

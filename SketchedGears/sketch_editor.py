@@ -12,7 +12,7 @@ from .sketch_storage import (ATTRIBUTE_GROUP,objects,load_object,read_inputs,bui
                              edit_object,resolve)
 
 COMMAND_ID = 'SketchedGears_EditSketchObject'
-_LABELS = {'spur-gear':'Cogwheel','rack':'Rack','timing-belt':'Timing Belt','timing-cogwheel':'Timing Cogwheel','internal-gear':'Internal Gear','timing-distance-line':'Timing Distance Line'}
+_LABELS = {'spur-gear':'Cogwheel','rack':'Rack','timing-belt':'Timing Belt','timing-cogwheel':'Timing Pulley','internal-gear':'Internal Gear','timing-distance-line':'Timing Distance Line'}
 _FIELDS = {'teeth':('Number Of Teeth',''),'module':('Module','mm'),
            'fillet':('Root Fillet Radius','mm'),'pressure_angle':('Pressure Angle','deg'),
            'backlash':('Backlash','mm'),'back_thickness':('Back Thickness','mm'),
@@ -302,7 +302,7 @@ def register(ui,panel):
     definition = ui.commandDefinitions.itemById(COMMAND_ID)
     if not definition:
         definition = ui.commandDefinitions.addButtonDefinition(COMMAND_ID,'Edit SketchedGears Object',
-            'Edit a cogwheel, rack, timing belt, timing cogwheel, timing distance line or internal gear.')
+            'Edit a cogwheel, rack, timing belt, timing pulley, timing distance line or internal gear.')
     _connect(definition.commandCreated,Created(),_handlers)
     if not panel.controls.itemById(COMMAND_ID):
         panel.controls.addCommand(definition)

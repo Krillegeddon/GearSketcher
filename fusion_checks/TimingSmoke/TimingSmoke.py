@@ -48,7 +48,7 @@ def run(context):
         design.computeAll();belt_ext=extrude(belt,2)
         metadata=load_object(belt,'TimingBelt');wheels=[]
         for z,x in ((12,20),(200,60)):
-            sketch=comp.sketches.add(comp.xYConstructionPlane);sketch.name=f'Timing Cogwheel {z}'
+            sketch=comp.sketches.add(comp.xYConstructionPlane);sketch.name=f'Timing Pulley {z}'
             point=sketch.sketchPoints.add(adsk.core.Point3D.create(x,0,0));point.isFixed=True
             prefix=f'TimingWheel{z}'
             create_timing_wheel(design,sketch,point,(z,.01,.2,.2,.12),{},prefix)

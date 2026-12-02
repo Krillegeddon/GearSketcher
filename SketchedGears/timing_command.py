@@ -1,4 +1,4 @@
-"""Sketched Timing Cogwheel: centre + independent timing profile inputs."""
+"""Sketched Timing Pulley: centre + independent timing profile inputs."""
 import traceback
 import adsk.core
 import adsk.fusion
@@ -26,7 +26,7 @@ class Session:
         self.handlers = []
         inputs = command.commandInputs
         command.setDialogInitialSize(410,480)
-        self.center = inputs.addSelectionInput('center','Center Point','Select the timing cogwheel centre in the active sketch')
+        self.center = inputs.addSelectionInput('center','Center Point','Select the timing pulley centre in the active sketch')
         self.center.addSelectionFilter('SketchPoints');self.center.setSelectionLimits(1,1)
         self.entries = {}
         for key,label,unit,default in (
@@ -74,7 +74,7 @@ class Session:
         except ValueError as error:
             self.status.text = str(error)
         except Exception:
-            self.status.text = 'Could not validate timing cogwheel. Check the Fusion log.';log()
+            self.status.text = 'Could not validate timing pulley. Check the Fusion log.';log()
         return False
 
 
@@ -128,7 +128,7 @@ class Created(adsk.core.CommandCreatedEventHandler):
             app=adsk.core.Application.get()
             sketch=adsk.fusion.Sketch.cast(app.activeEditObject);design=adsk.fusion.Design.cast(app.activeProduct)
             if not sketch or not design:
-                raise ValueError('Start editing a sketch before creating a Timing Cogwheel.')
+                raise ValueError('Start editing a sketch before creating a Timing Pulley.')
             if design.designType != adsk.fusion.DesignTypes.ParametricDesignType:
                 raise ValueError('Enable Capture Design History first.')
             active=app.userInterface.activeSelections
@@ -143,7 +143,7 @@ class Created(adsk.core.CommandCreatedEventHandler):
 def register(ui,panel):
     definition=ui.commandDefinitions.itemById(COMMAND_ID)
     if not definition:
-        definition=ui.commandDefinitions.addButtonDefinition(COMMAND_ID,'Sketched Timing Cogwheel','Create a standalone timing cogwheel from module and trapezoidal profile dimensions.')
+        definition=ui.commandDefinitions.addButtonDefinition(COMMAND_ID,'Sketched Timing Pulley','Create a standalone timing pulley from module and trapezoidal profile dimensions.')
     connect(definition.commandCreated,Created(),_handlers)
     if not panel.controls.itemById(COMMAND_ID):panel.controls.addCommand(definition)
 

@@ -1,183 +1,182 @@
 # SketchedGears
 
-Ny utvecklingssession: läs [överlämningen och aktuell projektstatus](docs/session-handoff.md) först.
+New development session: read the [handoff and current project status](docs/session-handoff.md) first.
 
-**Version 0.14.4 — SketchedGears**, med den experimentella sketch-local-editorn. Nya objekt lagrar inmatningarna som sketchmått och redigeras via **Create → Sketched Gears → Edit SketchedGears Object**. Inga User Parameters skapas av Create-kommandona. [Prova experimentet och läs begränsningarna](docs/sketch-local-editor.md). Äldre objekt konverteras inte automatiskt.
+**Version 0.14.4 — SketchedGears**, with the experimental sketch-local editor. New objects store their inputs as sketch dimensions and are edited through **Create → Sketched Gears → Edit SketchedGears Object**. The Create commands do not create User Parameters. [Try the experiment and read its limitations](docs/sketch-local-editor.md). Older objects are not converted automatically.
 
-**Från 0.14.4 finns inget Name-fält.** Objekten får automatiska interna ID:n, utan nya User Parameters. Redigera genom att välja objekt i editorn eller peka på dess centrum/startpunkt/märkta geometri. [Installationspaket](dist/SketchedGears-0.14.4.zip).
+**As of 0.14.4, there is no Name field.** Objects receive automatic internal IDs, without new User Parameters. Edit by selecting an object in the editor or picking its centre/start point/tagged geometry. [Installation package](dist/SketchedGears-0.14.4.zip).
 
-Alla kommandon är samlade under **Sketch → Create → Sketched Gears**.
+All commands are grouped under **Sketch → Create → Sketched Gears**.
 
-Ett Python-add-in för Autodesk Fusion med sex skapandekommandon i en aktiv **2D-sketch**:
+A Python add-in for Autodesk Fusion with six creation commands in an active **2D sketch**:
 
-- **Create → Sketched Gears → Sketched Cogwheel** – kugghjul från en centrumpunkt.
-- **Create → Sketched Gears → Sketched Rack** – kuggstång från en pitch-linje, startpunkt och baksidespunkt.
-- **Create → Sketched Gears → Sketched Timing Belt** – trapetsformad remdefinition och rund utskriftslayout.
-- **Create → Sketched Gears → Sketched Timing Cogwheel** – fristående timing-hjul från modul, tandantal och remprofilens mått.
-- **Create → Sketched Gears → Sketched Timing Distance Line** – driver en linjelängd från modul, remtandantal och två hjultandantal.
-- **Create → Sketched Gears → Sketched Internal Gear** – stel kuggkrans med invändiga evolventtänder.
+- **Create → Sketched Gears → Sketched Cogwheel** — gear from a centre point.
+- **Create → Sketched Gears → Sketched Rack** — rack from a pitch line, start point and back point.
+- **Create → Sketched Gears → Sketched Timing Belt** — trapezoidal belt definition and circular print layout.
+- **Create → Sketched Gears → Sketched Timing Cogwheel** — independent timing pulley from module, tooth count and belt profile dimensions.
+- **Create → Sketched Gears → Sketched Timing Distance Line** — drives a line length from module, belt tooth count and two pulley tooth counts.
+- **Create → Sketched Gears → Sketched Internal Gear** — rigid ring gear with internal involute teeth.
 
-För **Sketched Cogwheel**, välj en mittpunkt och ange fem geometriparametrar:
+For **Sketched Cogwheel**, select a centre point and enter five geometry parameters:
 
-- **Number Of Teeth** – antal tänder, heltal 8–128 i första versionen.
-- **Module** – metrisk modul i mm, standard 1 mm. Positivt värde eller ett uttryck som refererar till en gemensam modulparameter.
-- **Root Fillet Radius** – positiv radie för den linjeapproximerade rotavrundningen.
-- **Pressure Angle** – tryckvinkel i grader, standard 20°. Måste vara större än 0° och mindre än 45° och ge en giltig kontur tillsammans med övriga värden.
-- **Backlash** – minskning av tandtjockleken längs delningscirkeln för detta kugghjul, standard 0 mm. Måste vara noll eller positiv.
+- **Number Of Teeth** — integer tooth count, 8–128 in the first version.
+- **Module** — metric module in mm, default 1 mm. A positive value or an expression referencing a shared module parameter.
+- **Root Fillet Radius** — positive radius for the line-approximated root fillet.
+- **Pressure Angle** — pressure angle in degrees, default 20°. Must be greater than 0° and less than 45° and produce a valid contour together with the other values.
+- **Backlash** — reduction of tooth thickness along the pitch circle for this gear, default 0 mm. Must be zero or positive.
 
-**Pitch Diameter** visas som skrivskyddad information och uppdateras när Module eller Number Of Teeth ändras: `Pitch Diameter = Module × Number Of Teeth`. Med modul 1 mm blir delningsdiametern 10 mm för 10 tänder och 15 mm för 15 tänder. Geometrin är ett metriskt, okorrigerat cylindriskt kugghjul. Tillverkningens undercut och verktygsgenererade trokoid vid roten modelleras inte.
+**Pitch Diameter** is displayed as read-only information and updates when Module or Number Of Teeth changes: `Pitch Diameter = Module × Number Of Teeth`. With module 1 mm, the pitch diameter is 10 mm for 10 teeth and 15 mm for 15 teeth. The geometry is a metric, unshifted spur gear. Manufacturing undercut and the tool-generated root trochoid are not modelled.
 
-För kugghjul som ska ingå i samma kuggpar använder du samma modul och tryckvinkel. Du kan skapa en gemensam User Parameter, exempelvis `GearModule = 1 mm`, och skriva `GearModule` i Module-fältet för båda hjulen. Uttrycket sparas så att en senare ändring av den gemensamma parametern påverkar båda. Modul och tryckvinkel är grundförutsättningar; korrekt centrumavstånd, frigång och eventuell underskärning behöver fortfarande beaktas.
+Use the same module and pressure angle for gears that will mesh. You can create a shared User Parameter, such as `GearModule = 1 mm`, and enter `GearModule` in the Module field for both gears. The expression is saved so that changing the shared parameter later affects both. Module and pressure angle are basic requirements; correct centre distance, clearance and possible undercut still need to be considered.
 
-Backlash fördelas symmetriskt på tandens två flanker och ändrar inte delnings-, topp- eller rotdiametern. Värdet gäller **ett kugghjuls tandförtunning**, inte hela kuggparets spel. Vid nominellt centrumavstånd bidrar båda hjulens tandförtunning till parets cirkulära backlash: exempelvis 0,05 mm på vardera hjulet ger nominellt 0,10 mm totalt. Det är en ideal geometrisk relation, inte en kontroll av toleranser eller interferens. [KHK beskriver tandförtunning och backlash](https://khkgears.us/media/1n2lxhd5/gear-solutions_khk_a-primer-on-backlash-and-its-purpose-in-gear-designs.pdf).
+Backlash is distributed symmetrically between the two tooth flanks and does not change the pitch, tip or root diameter. The value means **tooth thinning for one gear**, not the total backlash of the gear pair. At nominal centre distance, both gears' tooth thinning contributes to the pair's circular backlash: for example, 0.05 mm on each gear gives a nominal total of 0.10 mm. This is an ideal geometric relationship, not a check of tolerances or interference. [KHK describes tooth thinning and backlash](https://khkgears.us/media/1n2lxhd5/gear-solutions_khk_a-primer-on-backlash-and-its-purpose-in-gear-designs.pdf).
 
-**8 och 10 tänder stöds som sketchkonturer.** Vid låga tandantal är underskärning och interferens med motkugghjulet relevanta. Den här modellen behåller sin förenklade rotövergång och beräknar varken verktygsgenererad underskärning eller profilförskjutning. En sluten kontur betyder därför inte att ett kugghjulspar fungerar utan interferens. Se [KHK:s genomgång av underskärning](https://khkgears.us/media/e5hdctid/gear-solutions_khk_addendum-modification-and-undercut.pdf).
+**8 and 10 teeth are supported as sketch contours.** At low tooth counts, undercut and interference with the mating gear are relevant. This model retains its simplified root transition and calculates neither tool-generated undercut nor profile shift. A closed contour therefore does not mean that a gear pair will work without interference. See [KHK's explanation of undercut](https://khkgears.us/media/e5hdctid/gear-solutions_khk_addendum-modification-and-undercut.pdf).
 
-## Installera och kör
+## Install and run
 
-Kopiera inte `__pycache__`-mappar eller `.pyc`-filer till Fusion. Om uppstarten ger `ValueError: bad marshal data`, stäng Fusion och radera `__pycache__` i den installerade `SketchedGears`-mappen. Kopiera därefter hela den aktuella addin-mappen och starta Fusion igen; Python återskapar sin cache.
+Do not copy `__pycache__` folders or `.pyc` files to Fusion. If startup reports `ValueError: bad marshal data`, close Fusion and delete `__pycache__` in the installed `SketchedGears` folder. Then copy the entire current add-in folder and restart Fusion; Python recreates its cache.
 
-Vid uppstartsfel visar version 0.13.1 en felruta och sparar hela feltexten i `SketchedGears-startup.log` i operativsystemets tempmapp. På Windows: tryck **Win + R**, skriv `%TEMP%\SketchedGears-startup.log` och tryck Enter. **Ctrl + Alt + C** öppnar Fusions Text Commands-panel. Ett import- eller registreringsfel i Timing Distance Line rapporteras separat så att övriga kommandon kan starta.
+On startup failure, version 0.13.1 displays an error dialog and saves the full error text to `SketchedGears-startup.log` in the operating system's temporary folder. On Windows, press **Win + R**, enter `%TEMP%\SketchedGears-startup.log` and press Enter. **Ctrl + Alt + C** opens Fusion's Text Commands panel. An import or registration error in Timing Distance Line is reported separately so the other commands can start.
 
-Vid namnbytet: stoppa och avregistrera den tidigare installationen i Scripts and Add-Ins. Registrera sedan undermappen `SketchedGears/` enligt nedan och starta om Fusion. Äldre testobjekt behöver skapas om; ingen kompatibilitet med den tidigare interna dokumentidentifieraren behålls.
+When upgrading across the rename, stop and unregister the previous installation in Scripts and Add-Ins. Then register the `SketchedGears/` subfolder as described below and restart Fusion. Older test objects must be recreated; compatibility with the previous internal document identifier is not retained.
 
+1. Download the entire project to the computer running Fusion, on Windows or macOS.
+2. Open **Utilities → Scripts and Add-Ins** in Fusion.
+3. Add an add-in from your device and select the **`SketchedGears/`** subfolder, which contains `SketchedGears.py` and `SketchedGears.manifest`.
+4. Run **SketchedGears**. Enable Run on Startup when you want it to start with Fusion.
+5. Edit a 2D sketch with Capture Design History enabled. Select a point and open **Create → Sketched Gears → Sketched Cogwheel**.
+6. Enter values or expressions referencing existing User Parameters and press OK.
+7. Finish the sketch and extrude the gear's closed profile using Fusion's standard Extrude.
 
-1. Hämta hela projektet till datorn där Fusion körs, på Windows eller macOS.
-2. Öppna **Utilities → Scripts and Add-Ins** i Fusion.
-3. Lägg till ett add-in från enheten och välj undermappen **`SketchedGears/`**, som innehåller `SketchedGears.py` och `SketchedGears.manifest`.
-4. Kör **SketchedGears**. Aktivera Run on Startup när du vill att det ska starta med Fusion.
-5. Redigera en 2D-sketch med Capture Design History aktiverat. Välj en punkt och öppna **Create → Sketched Gears → Sketched Cogwheel**.
-6. Ange värden eller uttryck som refererar till befintliga User Parameters och tryck OK.
-7. Avsluta sketchen och extrudera kugghjulets slutna profil med Fusions vanliga Extrude.
-
-Punkten kan också väljas i dialogen. Construction-geometrin består av delningscirkeln och två radier som avgränsar en tanddelning. Endast masterkuggens normala kontur ingår i ett **äkta cirkulärt sketchmönster** med `Number Of Teeth` instanser totalt, inklusive originalet.
+The point can also be selected in the dialog. Construction geometry consists of the pitch circle and two radii bounding one tooth pitch. Only the master tooth's normal contour is included in a **true circular sketch pattern** with `Number Of Teeth` total instances, including the original.
 
 ## Sketched Rack
 
-Från version **0.7** har kuggstången skarpa rothörn. Fillet-fältet, rotavrundningens beräkningar och dess hjälppunkter/mått är borttagna. Mastertanden har 6 normala linjesegment i stället för 18. Kugghjulets fillet finns kvar.
+Since version **0.7**, the rack has sharp root corners. The Fillet field, root fillet calculations and their helper points/dimensions have been removed. The master tooth has 6 normal line segments instead of 18. The gear's fillet is retained.
 
-1. Rita en rak **Pitch Line**, vanligtvis som construction geometry.
-2. Skapa eller välj en **Start Point** på linjen. Den anger där första tandens stigande flank korsar pitch-linjen, inte konturens yttersta vänsterkant. Rothörnet ligger lite bakom punkten.
-3. Skapa eller välj en **Back Point** på kuggstångens baksida. Punkten måste ligga både vid sidan av pitch-linjen och framåt eller bakåt från startpunkten längs linjen.
-4. Öppna **Create → Sketched Gears → Sketched Rack** och välj linjen samt de två punkterna. Alla referenser måste finnas i samma aktiva sketch. De kan också förväljas.
-5. Ange **Module**, **Number Of Teeth**, **Pressure Angle** och **Backlash**. Kuggstången stöder 1–128 tänder.
-6. Kontrollera riktningen som visas i dialogen och tryck OK. Avsluta sketchen och extrudera den slutna profilen om du vill.
+1. Draw a straight **Pitch Line**, usually as construction geometry.
+2. Create or select a **Start Point** on the line. It marks where the first tooth's rising flank crosses the pitch line, not the contour's leftmost edge. The root corner lies slightly behind the point.
+3. Create or select a **Back Point** on the back of the rack. The point must lie both to one side of the pitch line and forward or backward from the start point along the line.
+4. Open **Create → Sketched Gears → Sketched Rack** and select the line and both points. All references must be in the same active sketch. They can also be preselected.
+5. Enter **Module**, **Number Of Teeth**, **Pressure Angle** and **Backlash**. The rack supports 1–128 teeth.
+6. Check the direction shown in the dialog and press OK. Finish the sketch and extrude the closed profile if desired.
 
-För en horisontell pitch-linje betyder en Back Point till höger om startpunkten att racken ritas åt höger. Till vänster betyder åt vänster. Ligger Back Point ovanför linjen pekar tänderna nedåt, och omvänt. Samma princip använder projektion längs/tvärs linjen när pitch-linjen är vertikal eller roterad; ordningen på linjens ändpunkter ändrar inte resultatet.
+For a horizontal pitch line, a Back Point to the right of the start point makes the rack extend to the right; to the left makes it extend to the left. If Back Point is above the line, the teeth point down, and vice versa. The same principle uses projections along/across the line when the pitch line is vertical or rotated; the order of the line's endpoints does not change the result.
 
-Avståndet från Back Point till pitch-linjen bestämmer baksidans läge. Det måste vara större än **1,25 × Module** så att det finns material bakom tandrötterna. Punktens läge längs linjen bestämmer bara riktningen, inte rackens längd. En tanddelning är `π × Module`; antal tänder styr ett native linjärt sketchmönster. Tre normala linjer sluter baksida och ändar. Användarens ursprungliga linjer behåller sin construction-status. En normal pitch-linje kan därför dela upp profilen; användaren väljer själv vilka linjer som ska vara construction.
+The distance from Back Point to the pitch line determines the backing position. It must exceed **1.25 × Module** to leave material behind the tooth roots. The point's position along the line determines only direction, not rack length. One tooth pitch is `π × Module`; the tooth count controls a native linear sketch pattern. Three normal lines close the backing and ends. The user's original lines retain their construction status. A normal pitch line can therefore split the profile; the user decides which lines should be construction geometry.
 
-Kuggstångens fyra inmatningar lagras i experimentet som modellmått i sketchen och redigeras via Edit SketchedGears Object. Höjden får ingen extra User Parameter: en construction-linje genom Back Point styr baksidans två hörn direkt. Genererade hjälplinjer är construction geometry. Flanker och rothörn består av raka linjer. Backlash är tandförtunning längs pitch-linjen för just kuggstången. Befintliga rackar ändras inte automatiskt; den förenklade geometrin gäller nyskapade rackar.
+In the experiment, the rack's four inputs are stored as model dimensions in the sketch and edited through Edit SketchedGears Object. Height has no extra User Parameter: a construction line through Back Point directly controls the two rear corners. Generated helper lines are construction geometry. Flanks and root corners consist of straight lines. Backlash means tooth thinning along the pitch line for this rack. Existing racks are not changed automatically; the simplified geometry applies to newly created racks.
 
-Riktning och tandsida väljs vid skapandet. Referensernas vanliga rörelse och höjdändring är avsedda att följas av native constraints; att dra Back Point över pitch-linjen eller över startpunktens tvärriktning för att automatiskt vända en redan skapad rack stöds inte i denna version.
+Direction and tooth side are chosen at creation. Native constraints are intended to follow normal reference movement and height changes; dragging Back Point across the pitch line or across the perpendicular through the start point to reverse an existing rack automatically is not supported in this version.
 
-![Matematisk rackförhandsvisning, inte en Fusion-skärmbild](docs/rack-preview.svg)
+![Mathematical rack preview, not a Fusion screenshot](docs/rack-preview.svg)
 
-## Sketched Timing Belt och Sketched Timing Cogwheel
+## Sketched Timing Belt and Sketched Timing Cogwheel
 
-Från version **0.12** ersätts den tidigare remmen av ett separat timing-system. **Sketched Cogwheel**, Rack och Internal Gear behåller sina vanliga kuggprofiler. Använd **Sketched Timing Cogwheel** för remdrift.
+Since version **0.12**, a separate timing system replaces the previous belt. **Sketched Cogwheel**, Rack and Internal Gear retain their standard tooth profiles. Use **Sketched Timing Cogwheel** for belt drives.
 
-Skapa först **Create → Sketched Gears → Sketched Timing Belt** från en mittpunkt:
+First create **Create → Sketched Gears → Sketched Timing Belt** from a centre point:
 
-| Inmatning | Betydelse |
+| Input | Meaning |
 | --- | --- |
-| Module | Delningen är `π × Module`. Default `5 mm / PI` ger 5 mm delning. |
-| Number Of Teeth | Bestämmer remmens delningslängd och runda utskriftsdiameter. |
-| Thickness | Sammanhängande ryggmaterial, utan tandhöjden; default 2 mm. |
-| Tooth Height | Tandens höjd från ryggens insida; default 1,2 mm. |
-| Tooth Profile | Fast **Trapezoidal**, 40° inkluderad vinkel. |
+| Module | Pitch is `π × Module`. The default `5 mm / PI` gives a 5 mm pitch. |
+| Number Of Teeth | Determines the belt's pitch length and circular print diameter. |
+| Thickness | Continuous backing material, excluding tooth height; default 2 mm. |
+| Tooth Height | Tooth height from the inside of the backing; default 1.2 mm. |
+| Tooth Profile | Fixed **Trapezoidal**, 40° included angle. |
 
-Pitch Diameter visas som information och avser ryggens mittlinje. Extrudera ringområdet mellan tandad innerkontur och yttercirkel. Remmens axiella bredd anger du med Extrude.
+Pitch Diameter is displayed as information and refers to the backing's centreline. Extrude the ring region between the toothed inner contour and outer circle. Set the belt's axial width with Extrude.
 
-Kör **Create → Sketched Gears → Sketched Timing Cogwheel** och välj mittpunkt, **Number Of Teeth**, **Module**, **Belt Thickness**, **Tooth Height** och **Clearance** (default 0,1 mm). Ingen rem behöver finnas i dokumentet. Matcha modul, ryggtjocklek och tandhöjd mot remmen. Belt Thickness behövs eftersom delningslinjen ligger mitt i remryggen: hjulets tandtoppar ligger vid `pitch radius − belt thickness/2 − clearance`. Tandantalet på remmen behövs inte för hjulet.
+Run **Create → Sketched Gears → Sketched Timing Cogwheel** and select a centre point, **Number Of Teeth**, **Module**, **Belt Thickness**, **Tooth Height** and **Clearance** (default 0.1 mm). No belt needs to exist in the document. Match the module, backing thickness and tooth height to the belt. Belt Thickness is needed because the pitch line lies halfway through the backing: the pulley tooth tips lie at `pitch radius − belt thickness/2 − clearance`. The belt tooth count is not needed for the pulley.
 
-Båda timing-objekten stöder **8–512 tänder**, inom konturens giltighetsgränser. Remmen måste vara tillräckligt lång för hela banan. Timing Distance Line beräknar nominellt centrumavstånd separat.
+Both timing objects support **8–512 teeth**, within the contour's validity limits. The belt must be long enough for the entire path. Timing Distance Line calculates nominal centre distance separately.
 
-**Profilfamiljen är egen och T-inspirerad, inte ISO-/T5-/HTD-/GT2-certifierad.** Valfri modul, Thickness och Tooth Height innebär att standardmått inte garanteras. Den längdbevarande linjen antas ligga mitt i TPU-ryggen; det behöver valideras genom provutskrift. Pressure Angle, Backlash och Root Fillet finns inte i timing-dialogerna. Vanliga kugghjul är inte timing-hjul.
+**The profile family is custom and T-inspired, not ISO/T5/HTD/GT2 certified.** Arbitrary Module, Thickness and Tooth Height values mean standard dimensions are not guaranteed. The length-preserving line is assumed to lie halfway through the TPU backing; this needs validation with a test print. Pressure Angle, Backlash and Root Fillet are absent from the timing dialogs. Standard gears are not timing pulleys.
 
-Alla inmatningar ligger i sketchen, utan automatiskt skapade User Parameters. **Edit SketchedGears Object** redigerar remmens fyra eller hjulets fem värden. Från **0.14** är objekten helt fristående; ingen koppling eller tidslinjeordning mellan rem och hjul krävs. Äldre definitioner migreras inte.
+All inputs reside in the sketch, without automatically created User Parameters. **Edit SketchedGears Object** edits the belt's four or the pulley's five values. Since **0.14**, objects are entirely independent; no link or timeline order between belt and pulley is required. Older definitions are not migrated.
 
-Du kan själv skapa gemensamma User Parameters, exempelvis `DriveModule = 2 mm`, `BeltThickness = 2 mm` och `ToothHeight = 1.2 mm`, och ange dessa namn i motsvarande fält på rem och hjul. Uttrycken sparas och driver native sketchmått även när addinet är avstängt. Utan sådana gemensamma uttryck påverkar en remändring inte hjulen.
+You can create shared User Parameters yourself, such as `DriveModule = 2 mm`, `BeltThickness = 2 mm` and `ToothHeight = 1.2 mm`, and enter these names in the corresponding belt and pulley fields. The expressions are saved and drive native sketch dimensions even with the add-in disabled. Without such shared expressions, changing a belt does not affect the pulleys.
 
-![Timing-familjen: matematisk förhandsvisning i olika skalor](docs/timing-preview.svg)
+![Timing family: mathematical preview at different scales](docs/timing-preview.svg)
 
-Se [matematik, fristående inmatningar och teststatus](docs/belt-implementation.md). Körbara native kontroller finns i **`fusion_checks/TimingSmoke/`**, men har inte körts i Fusion här.
+See [mathematics, independent inputs and test status](docs/belt-implementation.md). Executable native checks are in **`fusion_checks/TimingSmoke/`**, but have not been run in Fusion here.
 
 ## Sketched Timing Distance Line
 
-1. Rita en rak linje, gärna construction. Lämna längden fri; lås läge/riktning efter behov.
-2. Öppna **Create → Sketched Gears → Sketched Timing Distance Line** och välj linjen.
-3. Ange **Module**, **Belt Number Of Teeth**, **Wheel 1 Number Of Teeth** och **Wheel 2 Number Of Teeth**. Inga rem- eller hjulobjekt behöver finnas.
-4. Kontrollera beräknat **Centre Distance** och tryck OK.
+1. Draw a straight line, preferably construction geometry. Leave its length free; constrain position/direction as needed.
+2. Open **Create → Sketched Gears → Sketched Timing Distance Line** and select the line.
+3. Enter **Module**, **Belt Number Of Teeth**, **Wheel 1 Number Of Teeth** and **Wheel 2 Number Of Teeth**. No belt or pulley objects need to exist.
+4. Check the calculated **Centre Distance** and press OK.
 
-De fyra fälten kan innehålla egna värden eller User Parameter-uttryck, exempelvis `DriveModule`, `BeltTeeth`, `SmallWheelTeeth` och `LargeWheelTeeth`. Linjens native längdmått följer dessa uttryck. Vanliga rem-/hjulobjekt påverkar inte linjen automatiskt. Thickness, Tooth Height och Clearance behövs inte för nominellt centrumavstånd.
+The four fields accept individual values or User Parameter expressions, such as `DriveModule`, `BeltTeeth`, `SmallWheelTeeth` and `LargeWheelTeeth`. The line's native length dimension follows these expressions. Standard belt/pulley objects do not affect the line automatically. Thickness, Tooth Height and Clearance are not needed for nominal centre distance.
 
-Beräkningen gäller **öppen remdrift med två hjul**, utan spännrulle, korsad rem, töjning eller förspänning. För kort rem avvisas. Linjen får inte vara fixerad/projicerad eller ha motstridiga mått. Inga User Parameters eller ikoner skapas. Hjulen kan knytas till ändpunkterna med vanliga constraints. Redigera via **Edit SketchedGears Object**, där linjen visas som **Timing Distance Line** med sina fyra fält och beräknat centrumavstånd. Du kan även köra distanskommandot igen med samma linje. Befintliga inmatnings- och beräkningsmått återanvänds. [Formel, förutsättningar och verifieringsstatus](docs/belt-implementation.md#sketched-timing-distance-line--version-014).
+The calculation applies to an **open belt drive with two pulleys**, without idlers, crossed belts, stretch or pretension. A belt that is too short is rejected. The line must not be fixed/projected or have conflicting dimensions. No User Parameters or icons are created. Pulleys can be attached to the endpoints with standard constraints. Edit through **Edit SketchedGears Object**, where the line appears as **Timing Distance Line** with its four fields and calculated centre distance. You can also rerun the distance command on the same line. Existing input and calculation dimensions are reused. [Formula, prerequisites and verification status](docs/belt-implementation.md#sketched-timing-distance-line--version-014).
 
 ## Sketched Internal Gear
 
-Från version **0.9** finns **Create → Sketched Gears → Sketched Internal Gear** för en stel kuggkrans. Välj en mittpunkt i aktiv sketch och ange **Number Of Teeth**, **Module**, **Root Fillet Radius**, **Pressure Angle**, **Backlash** och **Back Thickness**. Standard är 64 tänder, modul 1 mm, rotradie 0,15 mm, tryckvinkel 20°, backlash 0 mm och baksidestjocklek 2 mm. **Pitch Diameter** visas som information.
+Since version **0.9**, **Create → Sketched Gears → Sketched Internal Gear** creates a rigid ring gear. Select a centre point in the active sketch and enter **Number Of Teeth**, **Module**, **Root Fillet Radius**, **Pressure Angle**, **Backlash** and **Back Thickness**. Defaults are 64 teeth, module 1 mm, root fillet radius 0.15 mm, pressure angle 20°, backlash 0 mm and back thickness 2 mm. **Pitch Diameter** is displayed as information.
 
-Här används invändiga evolventflanker. Timing-systemet beskrivs separat ovan. **Back Thickness** är radiell materialtjocklek utanför tandrötterna. Välj ringområdet mellan tandkonturen och yttercirkeln när du extruderar. Sex sketchägda inmatningsmått gör värdena redigerbara efteråt via Edit SketchedGears Object.
+This uses internal involute flanks. The timing system is described separately above. **Back Thickness** is the radial material thickness outside the tooth roots. Select the ring region between the tooth contour and outer circle when extruding. Six sketch-owned input dimensions allow later editing through Edit SketchedGears Object.
 
-Använd samma modul och tryckvinkel som det utvändiga kugghjulet. Nominellt centrumavstånd är `(kransens delningsdiameter − kugghjulets delningsdiameter) / 2`. Exempel: modul 1 mm, 64 tänder i kransen och 24 i kugghjulet ger 20 mm centrumavstånd. Kransen och kugghjulet har alltså olika mittpunkter.
+Use the same module and pressure angle as the external gear. Nominal centre distance is `(ring pitch diameter − gear pitch diameter) / 2`. For example, module 1 mm, 64 ring teeth and 24 gear teeth give a 20 mm centre distance. The ring and gear therefore have different centre points.
 
-Den här modellen kräver tandtoppar utanför baskretsen: vid 20° minst **34 tänder**, vid 14,5° minst **63**. Högst 128 tänder stöds. Dialogen kontrollerar konturen men **inte interferens med ett specifikt motkugghjul**. Små motkugghjul och liten skillnad i tandantal kan ge problem även om båda enskilda konturer är giltiga. Se [modell, begränsningar och verifiering](docs/internal-gear-implementation.md).
+This model requires tooth tips outside the base circle: at 20° at least **34 teeth**, at 14.5° at least **63**. Up to 128 teeth are supported. The dialog validates the contour but **does not check interference with a specific mating gear**. Small mating gears and small tooth count differences can cause problems even if both individual contours are valid. See [model, limitations and verification](docs/internal-gear-implementation.md).
 
-![Matematisk förhandsvisning av kuggkrans och motkugghjul](docs/internal-gear-preview.svg)
+![Mathematical preview of a ring gear and mating gear](docs/internal-gear-preview.svg)
 
-## Ändra efteråt
+## Edit after creation
 
-Redigera sketchen och öppna **Create → Sketched Gears → Edit SketchedGears Object**. Välj objekt i **Object**-listan eller använd **Pick Object** för att välja dess mitt-/startpunkt eller märkt geometri. Ändra värdena och tryck OK. Intern identitet och ursprungliga referenser behålls under redigering. Inga kuggsymboler ritas i sketchen.
+Edit the sketch and open **Create → Sketched Gears → Edit SketchedGears Object**. Select an object in the **Object** list or use **Pick Object** to select its centre/start point or tagged geometry. Change the values and press OK. Internal identity and original references are preserved during editing. No gear symbols are drawn in the sketch.
 
-Värdena lagras i vanliga sketchmått, medan metadata och källuttryck sparas i sketchens attribut. Geometrin uppdateras av native dimensioner och mönster; konturen raderas inte eller återskapas. Inga User Parameters skapas. Modellparametrarna finns fortfarande under sketchen i Fusions parameterdialog. Extra construction-cirklar bär inmatningsmåtten och ska inte raderas.
+Values are stored in standard sketch dimensions, while metadata and source expressions are saved in sketch attributes. Geometry updates through native dimensions and patterns; the contour is neither deleted nor recreated. No User Parameters are created. Model parameters remain under the sketch in Fusion's parameter dialog. Extra construction circles carry the input dimensions and must not be deleted.
 
-Äldre objekt behåller sin tidigare User Parameter-styrning och redigeras fortfarande via **Change Parameters**. De konverteras inte automatiskt. Editorn använder inga Custom Graphics-handtag eller Preview Custom Features.
+Older objects retain their previous User Parameter control and are still edited through **Change Parameters**. They are not converted automatically. The editor uses neither Custom Graphics handles nor Preview Custom Features.
 
-Cancel gör inga ändringar. Giltighetsgränserna för respektive tandprofil kontrolleras innan redigeringen verkställs. Att native konturer behålls minskar risken för förlorade Extrude-referenser, men garanterar inte att varje ändring kan lösas av Fusion. Se [teststatus och manuell checklista](docs/sketch-local-editor.md).
+Cancel makes no changes. Each tooth profile's validity limits are checked before applying edits. Preserving native contours reduces the risk of lost Extrude references, but does not guarantee that Fusion can solve every change. See [test status and manual checklist](docs/sketch-local-editor.md).
 
-## Städa kugghjul från version 0.1
+## Clean up gears from version 0.1
 
-Att uppdatera tillägget ändrar inte redan skapade dokument. För att ta bort gamla hjälp-User-Parameters utan att återskapa kugghjulet finns ett separat verktyg:
+Updating the add-in does not change existing documents. A separate tool removes old helper User Parameters without recreating the gear:
 
-1. Kopiera hela projektet till datorn där Fusion körs, med mappstrukturen bevarad, och uppdatera tillägget till senaste versionen.
-2. Spara dokumentet och börja redigera sketchen med de gamla kugghjulen.
-3. Lägg till **`tools/SketchedGearsCleanup/`** som ett **script** i Scripts and Add-Ins.
-4. Kör scriptet och tryck OK i **Clean Up SketchedGears Parameters**.
-5. Kontrollera parametrarna och eventuella Extrude-operationer. Operationen kan ångras med Undo.
+1. Copy the entire project to the computer running Fusion, preserving the folder structure, and update the add-in to the latest version.
+2. Save the document and start editing the sketch containing the old gears.
+3. Add **`tools/SketchedGearsCleanup/`** as a **script** in Scripts and Add-Ins.
+4. Run the script and press OK in **Clean Up SketchedGears Parameters**.
+5. Check parameters and any Extrude operations. The operation can be reversed with Undo.
 
-Verktyget bearbetar gamla SketchedGears-kugghjul i den aktiva sketchen. Det skriver om uttrycksreferenser, behåller befintliga konturlinjer och mönster, och tar bort hjälp-User-Parameters som Fusion tillåter att radera. Det lägger till två hjälppunkter med vanliga sketchmått för att dela rotberäkningarna. Parametrar som fortfarande används och inte kan raderas lämnas kvar och rapporteras. Vid fel avbryts kommandotransaktionen. Det behåller den gamla profilens tre inmatningar och lägger inte till redigerbar Pressure Angle eller Backlash.
+The tool processes old SketchedGears gears in the active sketch. It rewrites expression references, preserves existing contour lines and patterns, and removes helper User Parameters that Fusion allows it to delete. It adds two helper points with standard sketch dimensions to share root calculations. Parameters still in use that cannot be deleted are retained and reported. On failure, the command transaction is aborted. It preserves the old profile's three inputs and does not add editable Pressure Angle or Backlash.
 
-**Städverktyget och den nya uttryckskopplingen behöver provköras i Fusion.** Lokala tester verifierar de expanderade formlernas värden, referenser och avsaknad av cirkulära beroenden, men ersätter inte Fusions solver eller kontroll av Extrude.
+**The cleanup tool and the new expression links need testing in Fusion.** Local tests verify the expanded formulas' values, references and absence of circular dependencies, but do not replace Fusion's solver or Extrude checks.
 
-## Geometri och noggrannhet
+## Geometry and accuracy
 
-Konturen använder 12 evolventpunkter per flank, 6 linjesegment per rotavrundning och 4 segment över tandtoppen. Rotbottnarna mellan sektorgränsen och avrundningen är raka kordor. Radien anger den cirkel som avrundningens punkter ligger på; de skapade linjesegmenten är en approximation av cirkeln.
+The contour uses 12 involute points per flank, 6 line segments per root fillet and 4 segments across the tooth tip. Root bottoms between the sector boundary and fillet are straight chords. The radius specifies the circle on which the fillet points lie; the created line segments approximate that circle.
 
-Den första flanksidan förbinder rotpunkten med den första evolventpunkten. Under baskretsen blir det en ungefär radiell förlängning. Rotavrundningen är tangent mot de två angränsande linjernas riktningar i den matematiska modellen; den är inte en exakt verktygsgenererad kugghjulsrot. Detta är en sketchgenerator med linjeapproximation, inte en verifierad kugghjulstillverkningsmodell.
+The first flank segment connects the root point to the first involute point. Below the base circle, it becomes an approximately radial extension. The root fillet is tangent to the directions of its two neighbouring lines in the mathematical model; it is not an exact tool-generated gear root. This is a sketch generator using line approximations, not a verified gear manufacturing model.
 
-![Matematisk förhandsvisning, inte en Fusion-skärmbild](docs/gear-preview.svg)
+![Mathematical preview, not a Fusion screenshot](docs/gear-preview.svg)
 
-## Verifieringsstatus
+## Verification status
 
-Lokala tester täcker dimensioner, evolventpunkter, avrundningens radie och tangens, sektorgränser, konturslutning, självskärningar, skalning och oförändrad mastertopologi vid ändrat tandantal. Kör från projektroten:
+Local tests cover dimensions, involute points, fillet radius and tangency, sector boundaries, contour closure, self-intersections, scaling and unchanged master topology when tooth count changes. Run from the project root:
 
 ```bash
 python3 -m unittest discover -s tests -v
 ```
 
-Användaren har provkört kugghjul och kuggstänger, inklusive skarpa rackrötter i version 0.7, i Fusion. **Timing-systemet och den invändiga kuggkransen är ännu inte provkörda i Fusion eller utskrivna här.** Fusions uttrycksutvärdering, solver och Extrude efter ändringar behöver integrationstestas. Ett oförändrat antal mastersegment minskar referensbyten, men garanterar inte att Fusion behåller Extrudes profil.
+The user has tested gears and racks, including version 0.7's sharp rack roots, in Fusion. **The timing system and internal ring gear have not yet been tested in Fusion or printed here.** Fusion's expression evaluation, solver and Extrude after changes need integration testing. An unchanged number of master segments reduces reference changes, but does not guarantee that Fusion preserves the Extrude profile.
 
-Ett körbart integrationstest finns i **`fusion_checks/SketchedGearsSmoke/`**. Lägg till den mappen som ett **script** i Scripts and Add-Ins och kör det. Scriptet skapar ett nytt osparat dokument, skapar kugghjulet och en Extrude, ändrar parametrar och kontrollerar bland annat kroppens volym mot den förväntade konturen. Dokumentet lämnas öppet för inspektion. Testet är förberett men ännu inte kört i Fusion.
+An executable integration test is in **`fusion_checks/SketchedGearsSmoke/`**. Add that folder as a **script** in Scripts and Add-Ins and run it. The script creates a new unsaved document, creates the gear and an Extrude, changes parameters and checks, among other things, the body's volume against the expected contour. The document remains open for inspection. The test is prepared but has not yet been run in Fusion.
 
-För kuggstången finns **`fusion_checks/RackSmoke/`**. Det skapar ett nytt osparat dokument och testar fyra tandside-/längdriktningar, roterad och vertikal pitch-linje, tandantal 1 och 5, modul, tryckvinkel, backlash samt ändring av Back Point och en efterföljande Extrude. Även detta test är förberett men ännu inte kört i Fusion.
+For racks, **`fusion_checks/RackSmoke/`** creates a new unsaved document and tests four tooth-side/travel-direction combinations, rotated and vertical pitch lines, tooth counts 1 and 5, module, pressure angle, backlash, and Back Point movement with a downstream Extrude. This test is also prepared but has not yet been run in Fusion.
 
-För dialogens urval behöver version 0.6.1 även provas manuellt: börja utan förval, med bara linjen förvald, med linje + startpunkt förvalda och med alla tre referenserna förvalda. Bekräfta att Back Point kan aktiveras och väljas, att urval kan tömmas/ändras och att ändring av ett sifferfält inte flyttar urvalsfokus. Efter uppdatering, starta om Fusion så att samtliga uppdaterade Python-moduler laddas.
+Version 0.6.1's dialog selection also needs manual testing: start with no preselection, only the line preselected, line + start point preselected, and all three references preselected. Confirm that Back Point can be activated and selected, selections can be cleared/changed, and editing a numeric field does not move selection focus. After updating, restart Fusion so all updated Python modules are loaded.
 
-Se [kugghjulets implementation](docs/implementation.md), [kuggstångens matematik och referenser](docs/rack-implementation.md) samt [API-förstudien](docs/fusion-api-research.md).
+See [gear implementation](docs/implementation.md), [rack mathematics and references](docs/rack-implementation.md) and [API research](docs/fusion-api-research.md).
 
-För remmen finns **`fusion_checks/BeltSmoke/`**. Scriptet skapar ett nytt osparat dokument, väljer timing-remmens ringprofil, extruderar och kontrollerar volym och feature-status efter ändringar av dess fyra inmatningar. Scriptet är förberett men ännu inte kört i Fusion. Se [remmens modell och implementation](docs/belt-implementation.md).
+For belts, **`fusion_checks/BeltSmoke/`** creates a new unsaved document, selects the timing belt's ring profile, extrudes it and checks volume and feature status after changes to its four inputs. The script is prepared but has not yet been run in Fusion. See [belt model and implementation](docs/belt-implementation.md).
 
-För kuggkransen finns **`fusion_checks/InternalGearSmoke/`**, med motsvarande kontroll av ringprofil, Extrude och samtliga sex parametrar. Det är förberett men ännu inte kört i Fusion.
+For ring gears, **`fusion_checks/InternalGearSmoke/`** provides equivalent checks of the ring profile, Extrude and all six parameters. It is prepared but has not yet been run in Fusion.
 
-Experimentets nya integrationstest är **`fusion_checks/SketchLocalSmoke/`**. Det kontrollerar alla fyra profiler, noll nya User Parameters och efterföljande Extrudes. Det är förberett men inte kört i Fusion här. Gear/Rack/Internal-smoke-scripten använder explicit legacy-läge för äldre parameterregressioner. BeltSmoke och TimingSmoke testar de nya sketchägda timing-inmatningarna.
+The experiment's new integration test is **`fusion_checks/SketchLocalSmoke/`**. It checks all four profiles, zero new User Parameters and downstream Extrudes. It is prepared but has not been run in Fusion here. The Gear/Rack/Internal smoke scripts use explicit legacy mode for older parameter regressions. BeltSmoke and TimingSmoke test the new sketch-owned timing inputs.

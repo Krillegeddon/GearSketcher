@@ -1,50 +1,50 @@
-# SketchedGears: implementation och verifiering
+# SketchedGears: implementation and verification
 
-## Kodens delar
+## Code components
 
-- `SketchedGears/SketchedGears.py`: add-in-livscykel, Sketch Create-knapp, preselection, dialog, validering och command transaction.
-- `SketchedGears/geometry.py`: fristående matematik, ett lokalt uttrycksnät och expansion till inline-uttryck. Inga Autodesk-importer.
-- `SketchedGears/fusion_backend.py`: User Parameters, styrande sketchmått, linjer, construction-geometri, CircularPatternConstraint och metadata.
-- `SketchedGears/naming.py`: automatiska lediga interna prefix och validering av backend-prefix. Från 0.14.4 har användardialogerna inget Name-fält; prefix används endast för identitet, native mått och metadata.
-- `SketchedGears/rack_geometry.py`: rackprofil, riktning från tre referenser och rent matematiska valideringar.
-- `SketchedGears/rack_backend.py`: pitch-linjeanknytning, linjer med riktade koordinatmått, avläst baksideshöjd och RectangularPatternConstraint.
-- `SketchedGears/rack_command.py`: separat Sketched Rack-dialog och kommandolivscykel i samma add-in. Det befintliga kommandot heter nu Sketched Cogwheel men behåller sitt interna kommando-ID.
-- `tests/test_geometry.py`: lokala analytiska tester och konturtester.
-- `fusion_checks/SketchedGearsSmoke/`: integrationstest att köra i Fusion, inte ett simulerat API-test.
-- `fusion_checks/RackSmoke/`: separat native rack-/Extrude-test med horisontella, vertikala och roterade referenser.
-- `tools/render_preview.py`: återskapar dokumentationens SVG från samma matematiska modell.
-- `tools/SketchedGearsCleanup/`: separat Fusion-script för att konvertera gamla kugghjuls parameterkopplingar utan att återskapa konturen.
+- `SketchedGears/SketchedGears.py`: add-in lifecycle, Sketch Create button, preselection, dialog, validation and command transaction.
+- `SketchedGears/geometry.py`: standalone mathematics, a local expression network and expansion into inline expressions. No Autodesk imports.
+- `SketchedGears/fusion_backend.py`: User Parameters, driving sketch dimensions, lines, construction geometry, CircularPatternConstraint and metadata.
+- `SketchedGears/naming.py`: automatic unused internal prefixes and backend prefix validation. Since 0.14.4, user dialogs have no Name field; prefixes are used only for identity, native dimensions and metadata.
+- `SketchedGears/rack_geometry.py`: rack profile, direction from three references and purely mathematical validation.
+- `SketchedGears/rack_backend.py`: pitch-line attachment, lines with directed coordinate dimensions, measured backing height and RectangularPatternConstraint.
+- `SketchedGears/rack_command.py`: separate Sketched Rack dialog and command lifecycle in the same add-in. The existing command is now called Sketched Cogwheel but retains its internal command ID.
+- `tests/test_geometry.py`: local analytical and contour tests.
+- `fusion_checks/SketchedGearsSmoke/`: integration test to run in Fusion, not a simulated API test.
+- `fusion_checks/RackSmoke/`: separate native rack/Extrude test with horizontal, vertical and rotated references.
+- `tools/render_preview.py`: regenerates the documentation SVG from the same mathematical model.
+- `tools/SketchedGearsCleanup/`: separate Fusion script for converting old gear parameter links without recreating the contour.
 
-## Matematik
+## Mathematics
 
-För tandantal `z`, modul `m`, tryckvinkel `alpha` (standard 20°) och backlash/tandförtunning `b` (standard 0) används:
+For tooth count `z`, module `m`, pressure angle `alpha` (default 20°) and backlash/tooth thinning `b` (default 0):
 
 ```text
-d  = m * z                  delningsdiameter, beräknad information
-rp = d / 2                  delningsradie
-rb = rp * cos(alpha)        baskretsradie
-ra = rp + m                 toppradie
-rf = rp - 1.25*m            rotradie
-beta = 2*pi / z             sektorns vinkel
-inv(a) = tan(a) - a         a i radianer
+d  = m * z                  pitch diameter, calculated information
+rp = d / 2                  pitch radius
+rb = rp * cos(alpha)        base circle radius
+ra = rp + m                 tip radius
+rf = rp - 1.25*m            root radius
+beta = 2*pi / z             sector angle
+inv(a) = tan(a) - a         a in radians
 
 alpha_r = acos(rb / r)
 half_tooth_angle(r) = pi/(2*z) - b/d + inv(alpha) - inv(alpha_r)
 ```
 
-Den analytiska evolventen existerar för `r >= rb`. Samplingsintervallet är `max(rb, rf)` till `ra`. Vid delningscirkeln blir tandtjocklekens båglängd `pi*m/2 - b`. Avdraget `b/d` i halvvinkeln vrider båda flankerna lika mycket mot tandens centrumlinje. `b` är tandförtunning för ett hjul; vid nominellt centrumavstånd summeras hjulens bidrag till parets cirkulära backlash. Ingen profilförskjutning används. [KHK om backlash och tandförtunning](https://khkgears.us/media/1n2lxhd5/gear-solutions_khk_a-primer-on-backlash-and-its-purpose-in-gear-designs.pdf).
+The analytical involute exists for `r >= rb`. The sampling interval is `max(rb, rf)` to `ra`. At the pitch circle, tooth thickness as arc length is `pi*m/2 - b`. Subtracting `b/d` from the half-angle rotates both flanks equally towards the tooth centreline. `b` is tooth thinning for one gear; at nominal centre distance, the gears' contributions add to the pair's circular backlash. No profile shift is used. [KHK on backlash and tooth thinning](https://khkgears.us/media/1n2lxhd5/gear-solutions_khk_a-primer-on-backlash-and-its-purpose-in-gear-designs.pdf).
 
-Valideringen kräver `0 < alpha < 45°`, `b >= 0`, positiv halvvinkel vid tandtoppen och en rothalvvinkel mellan 0 och `pi/z`. Detta stoppar kollapsad tandtopp och en rot utanför sin sektor. Det ersätter inte interferens- eller hållfasthetsanalys. Indikeringen för risk för underskärning använder den idealiserade gränsen `z < 2/sin(alpha)^2` och anpassas därför efter tryckvinkeln.
+Validation requires `0 < alpha < 45°`, `b >= 0`, a positive half-angle at the tooth tip and a root half-angle between 0 and `pi/z`. This prevents a collapsed tooth tip and a root outside its sector. It does not replace interference or strength analysis. The undercut risk indicator uses the idealized limit `z < 2/sin(alpha)^2` and therefore adapts to pressure angle.
 
-Tandens centrumriktning är 45° relativt sketchens x-axel. Det håller samtliga x- och y-avstånd från centrum positiva för stödda tandantal. Varje konturpunkt får ett horisontellt och ett vertikalt styrande mått till den valda centrumpunkten. Punkten får därmed vara flyttbar utan att centrumplaceringen behöver kopieras till egna parametrar.
+The tooth centre direction is 45° relative to the sketch x-axis. This keeps all x and y distances from the centre positive for supported tooth counts. Each contour point receives a horizontal and vertical driving dimension to the selected centre point. The point can therefore remain movable without copying its placement into separate parameters.
 
-Masterkonturen börjar på ena sektorgränsen vid rotradien, går genom rotavrundning, flank, tandtopp, speglad flank och rotavrundning, och slutar på andra sektorgränsen. Spegling i `y=x` ger symmetri. Mönstret roterar denna öppna kontur `z` gånger över 360°. Slutpunkten i en instans sammanfaller matematiskt med startpunkten i nästa. Construction-linjerna stänger inte masterkonturen och ska inte extruderas eller mönstras.
+The master contour starts on one sector boundary at the root radius, passes through the root fillet, flank, tooth tip, mirrored flank and root fillet, and ends on the other sector boundary. Reflection in `y=x` provides symmetry. The pattern rotates this open contour `z` times through 360°. One instance's endpoint mathematically coincides with the next instance's start point. Construction lines do not close the master contour and must not be extruded or patterned.
 
-## Rotavrundning
+## Root fillet
 
-Stödd mängd är **8–128 tänder**. Lokala konturtester omfattar hela intervallet och fullständiga mönster testas särskilt för 8, 10 och 24 tänder. Vid låga tandantal behålls den förenklade rotövergången nedan. Verktygsgenererad underskärning, profilförskjutning och interferensanalys mot ett motkugghjul ingår inte. Det innebär att 8 och 10 tänder kan genereras som slutna sketchkonturer, men att kuggparets funktion måste bedömas separat. Se [KHK om låga tandantal och underskärning](https://khkgears.us/media/e5hdctid/gear-solutions_khk_addendum-modification-and-undercut.pdf).
+The supported range is **8–128 teeth**. Local contour tests cover the entire range, and full patterns are tested specifically for 8, 10 and 24 teeth. At low tooth counts, the simplified root transition below is retained. Tool-generated undercut, profile shift and interference analysis against a mating gear are not included. Thus, 8 and 10 teeth can be generated as closed sketch contours, but gear-pair operation must be assessed separately. See [KHK on low tooth counts and undercut](https://khkgears.us/media/e5hdctid/gear-solutions_khk_addendum-modification-and-undercut.pdf).
 
-För rotens polygonhörn `B`, föregående punkt `A` och följande punkt `C`:
+For the root polygon corner `B`, preceding point `A` and following point `C`:
 
 ```text
 u = normalize(A-B)
@@ -56,57 +56,57 @@ tangentStart = B + u*trim
 tangentEnd = B + v*trim
 ```
 
-Punkter mellan tangentpunkterna beräknas längs cirkelns korta båge med sinusinterpolation. Sex linjesegment approximerar bågen. För att undvika att avrundningen konsumerar angränsande segment krävs:
+Points between the tangent points are calculated along the circle's short arc using sine interpolation. Six line segments approximate the arc. To prevent the fillet from consuming neighbouring segments:
 
 ```text
 0 < filletRadius < 0.9 * min(length(A-B), length(C-B)) * tan(theta/2)
 ```
 
-Detta är en avrundning av den samplade konturen. Den är inte en exakt involut-till-trokoid-övergång. Fler samplingspunkter är inte en kostnadsfri ändring: de ökar solverbelastningen och kan påverka den tillgängliga avrundningsradien när den första flankkordan blir kortare.
+This rounds the sampled contour. It is not an exact involute-to-trochoid transition. More sampling points are not a free change: they increase solver load and may affect the available fillet radius as the first flank chord becomes shorter.
 
-## Parametrisk beständighet
+## Parametric persistence
 
-Version 0.5 sparar endast `teeth`, `module`, `fillet`, `pressure_angle` och `backlash` som User Parameters. Version 0.4 hade `pitch` i stället för `module`. Delningsdiametern blir ett inline-uttryck `module * teeth`, även i delningscirkelns diametermått. Dialogen visar diametern i en skrivskyddad textruta som uppdateras vid validering, även innan en centrumpunkt valts. Modulen visas i mm; intern Python- och Fusion-matematik använder cm även för modulen.
+Version 0.5 saves only `teeth`, `module`, `fillet`, `pressure_angle` and `backlash` as User Parameters. Version 0.4 used `pitch` instead of `module`. Pitch diameter becomes an inline expression `module * teeth`, including in the pitch circle's diameter dimension. The dialog displays the diameter in a read-only text box that updates during validation, even before a centre point is selected. Module is displayed in mm; internal Python and Fusion mathematics use cm, including for module.
 
-Beräkningsnätet finns lokalt i Python medan objektet skapas; hjälpberäkningarna expanderas in i modellparametrarnas uttryck. Tidigare skapade koordinatmått återanvänds som referenser där det går. Två extra hjälppunkter representerar rothörnet och avrundningens centrum och ger fyra vanliga koordinatmått. Detta undviker en naiv expansion som skulle ge uttryck på närmare 400 000 tecken. Den aktuella testsviten kontrollerar att koordinatuttrycken håller sig under 10 000 tecken.
+The calculation network exists locally in Python while the object is created; helper calculations expand into model parameter expressions. Previously created coordinate dimensions are reused as references where possible. Two extra helper points represent the root corner and fillet centre and provide four standard coordinate dimensions. This avoids naive expansion that would produce expressions approaching 400,000 characters. The current test suite checks that coordinate expressions stay below 10,000 characters.
 
-Uttrycken använder Fusions enhetsregler: trigonometriska argument är vinklar, invers trigonometrik returnerar vinklar och kvadratrötter får dimensionslösa argument. Beräknade längder återförs till cm. Python-matematiken använder radianer för tryckvinkeln; Fusions inmatning och User Parameter visas i grader. Inmatningens originaluttryck sparas i de fem favoritparametrarna. Vanliga sketchmått och mönstrets modellparametrar finns kvar, men beräkningsnätets mellanled skapar inga egna User Parameters. Antalet konturpunkter och koordinatmått ökar inte med de två extra inmatningarna.
+Expressions follow Fusion's unit rules: trigonometric arguments are angles, inverse trigonometric functions return angles and square roots receive dimensionless arguments. Calculated lengths are converted back to cm. Python mathematics uses radians for pressure angle; Fusion input and the User Parameter are displayed in degrees. Original input expressions are saved in the five favourite parameters. Standard sketch dimensions and pattern model parameters remain, but intermediate calculation nodes create no User Parameters of their own. The number of contour points and coordinate dimensions does not increase with the two extra inputs.
 
-Städverktyget uppgraderar metadata från schema 1 till 2, återanvänder befintliga koordinatmått och skriver om referenser till hjälp-User-Parameters. Det ersätter inte konturens kurvor eller Circular Pattern. Radering sker endast för User Parameters som Fusion markerar som raderbara; eventuella kvarvarande beroenden rapporteras. Körningen sker i en enda kommandotransaktion. Konverteringen behöver verifieras i Fusion, inklusive Undo och att befintliga Extrude-profiler överlever.
+The cleanup tool upgrades metadata from schema 1 to 2, reuses existing coordinate dimensions and rewrites references to helper User Parameters. It replaces neither contour curves nor the Circular Pattern. Only User Parameters marked deletable by Fusion are removed; remaining dependencies are reported. Execution takes place in one command transaction. Conversion needs verification in Fusion, including Undo and survival of existing Extrude profiles.
 
-Nya kugghjul använder schema 4, där `inputs` innehåller de fem parameternamnen inklusive `module` och backlash-konventionen anges uttryckligen. Gamla kugghjul behåller sina befintliga uttryck och sin diameterstyrning. Städning av schema 1 fortsätter använda den gamla matematiska modellen genom en separat adapter, `build_legacy_tooth_from_inputs`, så att den gamla Pitch Diameter-inmatningen aldrig misstolkas som Module. Adaptern stöder tre eller fem diameterbaserade värden. `build_tooth` och `build_tooth_from_inputs` använder numera Module som andra värde; de senare accepterar tre värden med standardvinkel/backlash eller alla fem.
+New gears use schema 4, where `inputs` contains the five parameter names including `module`, and the backlash convention is stated explicitly. Old gears retain their existing expressions and diameter control. Schema 1 cleanup continues using the old mathematical model through a separate adapter, `build_legacy_tooth_from_inputs`, so the old Pitch Diameter input is never misinterpreted as Module. The adapter supports three or five diameter-based values. `build_tooth` and `build_tooth_from_inputs` now use Module as the second value; the latter accepts three values with default angle/backlash or all five.
 
-Native CircularPatternConstraint får ett uttryck för mängden och 360° för totalvinkeln. Endast normalgeometrin ingår i mönstret. Delningscirkeln och sektorlinjerna är construction geometry.
+The native CircularPatternConstraint receives an expression for quantity and 360° for the total angle. Only normal geometry is included in the pattern. The pitch circle and sector lines are construction geometry.
 
-Metadata lagras med Attributes på sketchen och relevanta entiteter. Inga Preview Custom Features används. En kommandotransaktion avbryts via `executeFailed` om skapandet misslyckas. Ingen `isComputeDeferred` används för att undvika den dokumenterade risken för beroende features.
+Metadata is stored using Attributes on the sketch and relevant entities. No Preview Custom Features are used. A command transaction is aborted through `executeFailed` if creation fails. `isComputeDeferred` is not used, to avoid the documented risk to dependent features.
 
-Ändringar genom Change Parameters går direkt genom Fusions solver. Tillägget bevakar inte sådana ändringar. Därför måste användaren hålla tandantal, radie, tryckvinkel och backlash inom giltiga gränser även efter skapandet.
+Changes through Change Parameters go directly through Fusion's solver. The add-in does not monitor such changes. The user must therefore keep tooth count, radius, pressure angle and backlash within valid limits after creation as well.
 
-## Återstående Fusion-verifiering
+## Remaining Fusion verification
 
-Integrationstestet och följande manuella kontroller ska köras på Windows eller macOS:
+Run the integration test and these manual checks on Windows or macOS:
 
-1. Bekräfta att kommandot syns under Sketch Create och tar med en förvald punkt.
-2. Skapa på sketchens origo och på en flyttbar punkt, även utanför modellens origo och på ett annat sketchplan.
-3. Bekräfta att det finns en avsedd sluten profil och att construction-geometri inte ger extra normala konturer.
-4. Extrudera och ändra alla fem inmatningar. Prova särskilt 8 och 10 tänder samt 14,5°, 20°, 25° och 30° med positiv backlash. Kontrollera att samma Extrude fortsätter använda rätt profil, särskilt vid övergången `rf < rb` till `rf > rb` (kring z=41–42 vid 20°; gränsen ändras med tryckvinkeln). Bekräfta att ändrat tandantal behåller modul och ändrar delningsdiametern, samt att ändrad modul skalar diametern för samma tandantal.
-5. Flytta centrumpunkten och kontrollera att både geometri och Extrude följer.
-6. Testa två kugghjul som refererar till samma modulparameter och bekräfta att båda följer en ändring av den. Testa även dokument med inches som standardenhet; Module ska tolkas i mm och inte enligt dokumentets standardenhet.
-7. Testa flera objekt i samma sketch samt Undo/Redo och Cancel utan kvarlämnade parametrar.
-8. Spara, öppna igen och ändra parametrarna med add-in:et avstängt.
-9. Kontrollera att ett solverfel rullar tillbaka hela skapandekommandot.
+1. Confirm that the command appears under Sketch Create and includes a preselected point.
+2. Create at the sketch origin and at a movable point, including away from the model origin and on another sketch plane.
+3. Confirm that there is one intended closed profile and construction geometry creates no extra normal contours.
+4. Extrude and change all five inputs. In particular, try 8 and 10 teeth and 14.5°, 20°, 25° and 30° with positive backlash. Check that the same Extrude continues using the correct profile, especially across `rf < rb` to `rf > rb` (around z=41–42 at 20°; the boundary varies with pressure angle). Confirm that changing tooth count preserves module and changes pitch diameter, and changing module scales diameter for the same tooth count.
+5. Move the centre point and check that both geometry and Extrude follow.
+6. Test two gears referencing the same module parameter and confirm that both follow a change to it. Also test documents with inches as the default unit; Module must be interpreted in mm rather than the document default unit.
+7. Test multiple objects in the same sketch, Undo/Redo and Cancel without leftover parameters.
+8. Save, reopen and change parameters with the add-in disabled.
+9. Check that a solver error rolls back the entire creation command.
 
-Om Fusion tappar Extrudes profil vid ändrat tandantal måste det lösas eller tandantalsredigeringens stöd begränsas uttryckligen. Att det matematiska mönstret sluter sig bevisar inte att Fusion behåller profilreferensen.
+If Fusion loses the Extrude profile when tooth count changes, this must be resolved or tooth-count editing support must be explicitly restricted. Mathematical pattern closure does not prove that Fusion preserves the profile reference.
 
-## Primärkällor
+## Primary sources
 
 - [KHK: Calculation of Gear Dimensions](https://khkgears.net/new/gear_knowledge/gear_technical_reference/calculation_gear_dimensions.html)
 - [KHK: Involute Gear Profile](https://khkgears.net/new/gear_knowledge/gear_technical_reference/involute_gear_profile.html)
-- [Autodesk: parameteruttryck och enhetstyper för funktioner](https://help.autodesk.com/cloudhelp/ENU/Fusion-Model/files/GUID-76272551-3275-46C4-AE4D-10D58B408C20.htm)
+- [Autodesk: parameter expressions and function unit types](https://help.autodesk.com/cloudhelp/ENU/Fusion-Model/files/GUID-76272551-3275-46C4-AE4D-10D58B408C20.htm)
 - [Autodesk: createCircularPatternInput](https://help.autodesk.com/cloudhelp/ENU/Fusion-360-API/files/fusion_GeometricConstraints_createCircularPatternInput.htm)
 - [Autodesk: CircularPatternConstraintInput](https://help.autodesk.com/cloudhelp/ENU/Fusion-360-API/files/fusion_CircularPatternConstraintInput.htm)
 - [Autodesk: CircularPatternConstraint.quantity](https://help.autodesk.com/cloudhelp/ENU/Fusion-360-API/files/fusion_CircularPatternConstraint_quantity.htm)
 - [Autodesk: addDistanceDimension](https://help.autodesk.com/cloudhelp/ENU/Fusion-360-API/files/fusion_SketchDimensions_addDistanceDimension.htm)
 - [Autodesk: CommandEventArgs.executeFailed](https://help.autodesk.com/cloudhelp/ENU/Fusion-360-API/files/core_CommandEventArgs.htm)
 
-Källorna kontrollerades under implementationen 2026-11-28. API-dokumentationen kan ändras; se också tidigare API-förstudie.
+Sources were checked during implementation on 2026-11-28. API documentation may change; also see the earlier API research.

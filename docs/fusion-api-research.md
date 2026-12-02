@@ -1,157 +1,157 @@
-# Autodesk Fusion: underlag för ett parametriskt sketch-add-in
+# Autodesk Fusion: groundwork for a parametric sketch add-in
 
-Dokumenterat 2026-11-28 utifrån Autodesks API-dokumentation. Detta är ett tekniskt förstudieunderlag; objektets form och slutliga funktionalitet är ännu inte bestämda. Ingen implementation eller verifiering i Fusion har gjorts.
+Documented on 2026-11-28 based on Autodesk's API documentation. This is a technical research document; the object's shape and final functionality have not yet been determined. No implementation or verification in Fusion has been performed.
 
-## Avsett arbetsflöde
+## Intended workflow
 
-1. Användaren redigerar en sketch och startar vårt kommando.
-2. Användaren väljer en punkt och anger parametrar.
-3. Vid OK skapar tillägget objektets linjer, geometriska constraints och styrande mått.
-4. Parametrarna kan ändras i efterhand, genom User Parameters och eventuellt en egen redigeringsdialog.
-5. Sketchen uppdateras och en efterföljande Extrude ska fortsätta fungera inom de parameterändringar vi stöder.
+1. The user edits a sketch and starts our command.
+2. The user selects a point and enters parameters.
+3. On OK, the add-in creates the object's lines, geometric constraints and driving dimensions.
+4. Parameters can be changed later through User Parameters and possibly a custom editing dialog.
+5. The sketch updates, and a downstream Extrude should continue working within the parameter changes we support.
 
-Tillägget ska skapa sketchgeometri. Extrude är en efterföljande operation som användaren kan ha skapat själv.
+The add-in should create sketch geometry. Extrude is a downstream operation the user may have created independently.
 
-## Rekommenderad arkitektur
+## Recommended architecture
 
-Använd ett Python-add-in och låt Fusions vanliga parametrik driva geometrin:
+Use a Python add-in and let Fusion's standard parametric system drive the geometry:
 
 ```text
 User Parameters
-    → uttryck i styrande sketchmått
-    → sketchgeometri och profil
-    → efterföljande Extrude
+    → expressions in driving sketch dimensions
+    → sketch geometry and profile
+    → downstream Extrude
 ```
 
-Att beräkna koordinater och rita linjer vid skapandet ger inte i sig en parametrisk sketch. Mått och constraints måste beskriva hur geometrin ska förändras.
+Calculating coordinates and drawing lines at creation does not by itself produce a parametric sketch. Dimensions and constraints must describe how the geometry should change.
 
-Ett sketchmått har en associerad modellparameter. Dess uttryck kan referera till en User Parameter, till exempel:
+A sketch dimension has an associated model parameter. Its expression can reference a User Parameter, for example:
 
 ```python
-# Illustrativt exempel; dimension måste vara ett skapat styrande mått.
+# Illustrative example; dimension must be an existing driving dimension.
 dimension.parameter.expression = "GS_01_width / 2"
 ```
 
-User Parameters kan skapas via `design.userParameters.add(...)` eller väljas bland befintliga parametrar. Bevara uttrycken när användaren anger exempelvis `width / 2`; att enbart spara det utvärderade talet skulle förlora kopplingen.
+User Parameters can be created through `design.userParameters.add(...)` or selected from existing parameters. Preserve expressions when the user enters something like `width / 2`; saving only the evaluated number would lose the link.
 
-Om all formförändring uttrycks med vanliga Fusion-mått och constraints ligger sambanden i dokumentet och behöver inte vår Python-kod för omberäkning. Detta är en arkitekturmässig slutsats, ännu inte verifierad med vår geometri. Fusion måste fortfarande utföra beräkningen; användaren kan ha stängt av Automatic Compute.
+If all shape changes are expressed with standard Fusion dimensions and constraints, relationships reside in the document and do not need our Python code for recomputation. This is an architectural conclusion, not yet verified with our geometry. Fusion still needs to perform the calculation; the user may have disabled Automatic Compute.
 
-Källor:
+Sources:
 
 - [SketchDimension.parameter](https://help.autodesk.com/cloudhelp/ENU/Fusion-360-API/files/fusion_SketchDimension_parameter.htm)
 - [ModelParameter.expression](https://help.autodesk.com/cloudhelp/ENU/Fusion-360-API/files/fusion_ModelParameter_expression.htm)
 - [UserParameters.add](https://help.autodesk.com/cloudhelp/ENU/Fusion-360-API/files/fusion_UserParameters_add.htm)
 - [Create or edit parameters](https://help.autodesk.com/view/fusion360/ENU/?contextId=SLD-MODIFY-CHANGE-PARAMETERS)
 
-## Kommando, punktval och linjer
+## Command, point selection and lines
 
-Fusions kommandosystem stöder dialoger och händelser för bland annat exekvering, validering och förhandsvisning. Slutlig dokumentändring kan göras i kommandots `execute`-händelse vid OK.
+Fusion's command system supports dialogs and events for execution, validation and preview, among other things. Final document changes can be made in the command's `execute` event on OK.
 
-- Kontrollera att `app.activeEditObject` är en `adsk.fusion.Sketch`.
-- Använd `SelectionCommandInput` med filtret `SketchPoints` och urvalsgränsen en punkt.
-- Kontrollera också att punkten tillhör den avsedda sketchen. Typfiltret ensamt garanterar inte detta.
-- Skapa linjer via `sketch.sketchCurves.sketchLines.addByTwoPoints(...)`.
-- Återanvänd befintliga `SketchPoint`-objekt där linjer ska dela ändpunkter; komplettera med rätt constraints och mått.
-- Om objektet ska följa den valda punkten måste kopplingen uttryckas geometriskt. Att bara läsa punktens koordinater vid skapandet räcker inte.
+- Check that `app.activeEditObject` is an `adsk.fusion.Sketch`.
+- Use `SelectionCommandInput` with the `SketchPoints` filter and a one-point selection limit.
+- Also check that the point belongs to the intended sketch. The type filter alone does not guarantee this.
+- Create lines through `sketch.sketchCurves.sketchLines.addByTwoPoints(...)`.
+- Reuse existing `SketchPoint` objects where lines should share endpoints; add the appropriate constraints and dimensions.
+- If the object should follow the selected point, the link must be expressed geometrically. Reading the point's coordinates at creation alone is insufficient.
 
-Det återstår att bestämma om Point betyder en befintlig sketchpunkt, en linjeändpunkt eller även en ny punkt som användaren placerar. Första förslaget är en befintlig punkt i aktiv sketch.
+It remains to be decided whether Point means an existing sketch point, a line endpoint or also a new point placed by the user. The initial proposal is an existing point in the active sketch.
 
-Källor:
+Sources:
 
 - [Fusion Commands](https://help.autodesk.com/cloudhelp/ENU/Fusion-360-API/files/Commands_UM.htm)
 - [Selection Filters](https://help.autodesk.com/cloudhelp/ENU/Fusion-360-API/files/SelectionFilters_UM.htm)
-- [SketchLines.addByTwoPoints: exempel](https://help.autodesk.com/cloudhelp/ENU/Fusion-360-API/files/SketchLines_addByTwoPoints_Sample.htm)
+- [SketchLines.addByTwoPoints: example](https://help.autodesk.com/cloudhelp/ENU/Fusion-360-API/files/SketchLines_addByTwoPoints_Sample.htm)
 
-## Bevara efterföljande Extrude
+## Preserve downstream Extrude
 
-Vår konstruktionsprincip är att ändra befintliga mått och behålla sketchens entiteter och profilstruktur. Undvik att radera hela konturen och skapa nya linjer vid varje parameterändring. Detta minskar risken för förlorade referenser, men är ingen garanti för alla ändringar.
+Our design principle is to change existing dimensions and preserve the sketch's entities and profile structure. Avoid deleting the entire contour and creating new lines on every parameter change. This reduces the risk of lost references but does not guarantee every change.
 
-| Typ av ändring | Bedömning inför implementation |
+| Change type | Assessment before implementation |
 | --- | --- |
-| Bredd, höjd, vinklar och avstånd med samma konturstruktur | Bra kandidat för vanliga mått och constraints |
-| Ändrat antal linjer, hål eller upprepningar | Kräver särskild utredning och tester av profilreferenser |
-| Konturen blir öppen, självskärande eller kollapsar | Kan göra Extrude ogiltig och måste förebyggas eller hanteras |
+| Width, height, angles and distances with the same contour structure | Good candidate for standard dimensions and constraints |
+| Changed number of lines, holes or repetitions | Requires specific investigation and profile-reference tests |
+| Contour becomes open, self-intersecting or collapses | Can invalidate Extrude and must be prevented or handled |
 
-Tillåtna parameterintervall ska bestämmas utifrån objektets geometri. Vi ska också skilja mellan att Extrude behåller sin profil och att senare features, exempelvis fillets, behåller sina kantreferenser.
+Allowed parameter ranges must be determined from the object's geometry. We should also distinguish between Extrude retaining its profile and later features, such as fillets, retaining their edge references.
 
-### Särskild API-varning: uppskjuten sketchberäkning
+### Specific API warning: deferred sketch computation
 
-Autodesk varnar för att `sketch.isComputeDeferred = True` vid ändring av en befintlig sketch som används av features kan orsaka felaktiga profilresultat i beroende features.
+Autodesk warns that setting `sketch.isComputeDeferred = True` when modifying an existing sketch used by features can cause incorrect profile results in dependent features.
 
-Dokumenterade alternativ är att:
+Documented alternatives are to:
 
-- inte skjuta upp sketchberäkningen, eller
-- rulla tidslinjen till direkt efter sketchen, göra ändringen med uppskjuten beräkning och sedan återställa tidslinjen.
+- avoid deferring sketch computation, or
+- roll the timeline to immediately after the sketch, make the change with computation deferred, then restore the timeline.
 
-Om vi använder uppskjuten beräkning måste tillståndet återställas även vid fel. Prestandaoptimeringen bör införas först när den behövs och kan verifieras.
+If deferred computation is used, state must be restored even on failure. This performance optimization should only be introduced when needed and verifiable.
 
-Källa: [Sketch API reference, särskilt isComputeDeferred](https://help.autodesk.com/cloudhelp/ENU/Fusion-360-API/files/fusion_Sketch.htm).
+Source: [Sketch API reference, especially isComputeDeferred](https://help.autodesk.com/cloudhelp/ENU/Fusion-360-API/files/fusion_Sketch.htm).
 
-## Efterhandsredigering och sparad metadata
+## Later editing and saved metadata
 
-Första alternativet är redigering genom Change Parameters. En egen redigeringsdialog kan senare hitta objektet och uppdatera samma parametrar.
+The first option is editing through Change Parameters. A custom editing dialog can later find the object and update the same parameters.
 
-Fusion Attributes kan spara namngivna strängvärden på entiteter och i designen. Vi kan använda detta för exempelvis:
+Fusion Attributes can store named string values on entities and in the design. We can use this for, for example:
 
-- objektets identitet och schemaversion,
-- koppling till de parametrar och entiteter som hör till objektet,
-- inställningar som inte är numeriska mått.
+- object identity and schema version,
+- links to the parameters and entities belonging to the object,
+- settings that are not numeric dimensions.
 
-Flera objekt behöver separata identiteter och unika parameternamn. Metadata ska hjälpa oss att hitta och redigera objektet; metadata ersätter inte parametriska samband. Hantering av raderade entiteter, manuellt ändrad geometri och omdöpta parametrar behöver utformas och testas.
+Multiple objects need separate identities and unique parameter names. Metadata should help us find and edit the object; it does not replace parametric relationships. Handling deleted entities, manually changed geometry and renamed parameters needs design and testing.
 
-Källa: [Fusion Attributes](https://help.autodesk.com/cloudhelp/ENU/Fusion-360-API/files/Attributes_UM.htm).
+Source: [Fusion Attributes](https://help.autodesk.com/cloudhelp/ENU/Fusion-360-API/files/Attributes_UM.htm).
 
-## Custom Features: möjligt alternativ med Preview-begränsning
+## Custom Features: possible alternative with Preview limitations
 
-Custom Features kan ge en egen nod i tidslinjen, en redigeringsdialog och en compute-händelse när beroenden eller parametrar ändras. Detta kan vara relevant om vanlig sketchparametrik inte räcker.
+Custom Features can provide a custom timeline node, editing dialog and compute event when dependencies or parameters change. This may be relevant if standard sketch parametrization is insufficient.
 
-De relevanta API-delarna är dock märkta **Preview** vid researchtillfället. Autodesk avråder uttryckligen från att distribuera program som använder Preview-funktioner eftersom API:t kan ändras. Vi bör därför inte bygga den första distribuerbara versionen på detta utan ett nytt beslut och en ny kontroll av API-status.
+However, the relevant API parts are marked **Preview** at the time of research. Autodesk explicitly advises against distributing programs using Preview features because the API may change. We should therefore not base the first distributable version on this without a new decision and a fresh API-status check.
 
-Autodesk beskriver också begränsningar för egen compute: den stödda kombinationen består av base features, sketches och combine features. Det är inte en allmän möjlighet att köra godtyckliga modelländringar under omberäkning. Att vårt objekt består av sketchgeometri innebär inte att alla tänkta redigeringsoperationer automatiskt fungerar.
+Autodesk also describes limitations for custom compute: the supported combination consists of base features, sketches and combine features. It is not a general facility for arbitrary model changes during recomputation. The fact that our object consists of sketch geometry does not mean every intended editing operation automatically works.
 
-Källor:
+Sources:
 
 - [Fusion Custom Features](https://help.autodesk.com/cloudhelp/ENU/Fusion-360-API/files/CustomFeatures_UM.htm)
-- [CustomFeatureDependencies.add: Preview-status](https://help.autodesk.com/cloudhelp/ENU/Fusion-360-API/files/CustomFeatureDependencies_add.htm)
+- [CustomFeatureDependencies.add: Preview status](https://help.autodesk.com/cloudhelp/ENU/Fusion-360-API/files/CustomFeatureDependencies_add.htm)
 
-## Språk, utvecklingsmiljö och enheter
+## Language, development environment and units
 
-Python rekommenderas för första versionen. Autodesk beskriver ett add-in som något som kan laddas vid start och sedan ligga kvar och hantera kommandon och händelser. VS Code används för redigering och felsökning. Ett lokalt utvecklingsprojekt kan länkas från Scripts and Add-Ins i Fusion.
+Python is recommended for the first version. Autodesk describes an add-in as something that can load at startup and remain active to handle commands and events. VS Code is used for editing and debugging. A local development project can be linked from Scripts and Add-Ins in Fusion.
 
-Den dokumenterade utvecklingsmiljön omfattar Windows och macOS. Vårt nuvarande Linux-workspace kan användas för källkod och dokumentation; faktisk integration och geometriverifiering behöver göras i en körbar Fusion-miljö.
+The documented development environment covers Windows and macOS. Our current Linux workspace can be used for source code and documentation; actual integration and geometry verification need a runnable Fusion environment.
 
-Design-API:ts interna längdenhet är centimeter och vinkelenhet radianer. Användarens dokument kan samtidigt använda exempelvis millimeter och grader. Använd `ValueInput.createByString(...)` för uttryck med enheter och `UnitsManager` för validering, utvärdering och formatering. Råa tal i API:t måste tolkas enligt metodens interna enheter.
+The Design API's internal length unit is centimetres and its angle unit is radians. The user's document may use millimetres and degrees, for example. Use `ValueInput.createByString(...)` for expressions with units and `UnitsManager` for validation, evaluation and formatting. Raw API numbers must be interpreted according to the method's internal units.
 
-Källor:
+Sources:
 
 - [Python Specific Issues](https://help.autodesk.com/cloudhelp/ENU/Fusion-360-API/files/PythonSpecific_UM.htm)
 - [Creating a Script or Add-In](https://help.autodesk.com/cloudhelp/ENU/Fusion-360-API/files/WritingDebugging_UM.htm)
-- [C++ Specific Issues: plattformar](https://help.autodesk.com/cloudhelp/ENU/Fusion-360-API/files/CPPSpecific_UM.htm)
+- [C++ Specific Issues: platforms](https://help.autodesk.com/cloudhelp/ENU/Fusion-360-API/files/CPPSpecific_UM.htm)
 - [Understanding Units in Fusion](https://help.autodesk.com/cloudhelp/ENU/Fusion-360-API/files/Units_UM.htm)
 
-## Frågor när objektets funktionalitet definieras
+## Questions when defining object functionality
 
-- Vilken kontur ska skapas och vad betyder den valda punkten för placeringen?
-- Vilka parametrar finns, vilka enheter har de och vilka intervall är giltiga?
-- Ändrar parametrarna bara mått eller även antalet linjer och profiler?
-- Ska objektet följa när referenspunkten flyttas?
-- Ska flera objekt kunna finnas i samma sketch?
-- Ska befintliga User Parameters återanvändas, egna skapas eller båda stödjas?
-- Behövs egen redigeringsdialog i första versionen?
-- Ska användaren få redigera de genererade linjerna manuellt?
+- Which contour should be created, and what does the selected point mean for placement?
+- What parameters exist, what are their units and what ranges are valid?
+- Do parameters change only dimensions or also the number of lines and profiles?
+- Should the object follow when the reference point moves?
+- Should multiple objects be allowed in the same sketch?
+- Should existing User Parameters be reused, new ones created or both supported?
+- Is a custom editing dialog needed in the first version?
+- Should the user be allowed to edit generated lines manually?
 
-## Föreslagen verifiering när implementationen börjar
+## Proposed verification when implementation starts
 
-Bygg först en liten representativ prototyp med riktig geometri och kontrollera följande i Fusion:
+First build a small representative prototype with real geometry and check the following in Fusion:
 
-1. Skapa objektet från en punkt och extrudera dess avsedda profil.
-2. Ändra varje parameter, inklusive uttryck som refererar till andra parametrar.
-3. Kontrollera sketchens och Extrudes health state och att rätt profil fortfarande används.
-4. Flytta punkten om följande placering ska stödjas.
-5. Prova giltiga gränsvärden och avvisa kombinationer som ger ogiltig geometri.
-6. Kontrollera Undo/Redo och att avbrutet kommando inte lämnar oavsiktliga ändringar.
-7. Spara, stäng och öppna dokumentet; kontrollera parametrik och metadata igen.
-8. Kontrollera omberäkning med tillägget avstängt om vi använder enbart vanlig sketchparametrik.
-9. Prova flera objekt och dokument med olika längdenheter.
+1. Create the object from a point and extrude its intended profile.
+2. Change each parameter, including expressions referencing other parameters.
+3. Check sketch and Extrude health states and that the correct profile is still used.
+4. Move the point if following placement is to be supported.
+5. Try valid boundary values and reject combinations producing invalid geometry.
+6. Check Undo/Redo and that cancelling a command leaves no unintended changes.
+7. Save, close and reopen the document; check parametrization and metadata again.
+8. Check recomputation with the add-in disabled if using only standard sketch parametrization.
+9. Try multiple objects and documents with different length units.
 
-Om antalet segment eller profiler ska kunna ändras måste detta ingå tidigt i prototypen. Stabilitet för den typen av ändring ska inte antas utifrån att enklare måttändringar fungerar.
+If the number of segments or profiles is to be changeable, include this early in the prototype. Stability for that kind of change must not be assumed merely because simpler dimensional changes work.

@@ -1,36 +1,36 @@
-# Överlämning: SketchedGears, version 1-funktionsomfång
+# Handoff: SketchedGears, version 1 feature scope
 
-Uppdaterad 2026-12-01. Läs detta först i en ny session och läs därefter koden för den funktion som ska ändras.
+Updated 2026-12-01. Read this first in a new session, then read the code for the feature to be changed.
 
-## Läget vid överlämningen
+## Status at handoff
 
-Användaren betraktar funktionerna för version 1 som tämligen klara och kommer ge nästa session en ny uppgift. **Manifestets faktiska version är nu 0.14.4.** Ingen ändring till 1.0, publicering eller release har beställts. Gör inte detta automatiskt.
+The user considers the version 1 features largely complete and will give the next session a new task. **The actual manifest version is now 0.14.4.** No change to 1.0, publication or release has been requested. Do not do this automatically.
 
-Skrivaren har gått sönder. Fullständiga fysiska prov, särskilt nya TPU-remmen och timing-hjulen, är därför uppskjutna. Lokala tester innebär inte att Fusion eller utskrift är verifierad.
+The printer has broken down. Complete physical tests, especially of the new TPU belt and timing pulleys, are therefore postponed. Local tests do not mean Fusion or printing has been verified.
 
-Senast körda kontroll vid överlämningen:
+Last check run at handoff:
 
 ```bash
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -q
 ```
 
-**104 tester passerar.** De täcker matematik, uttryck, persistens, validering, edit-dialoger, menyuppstart och simulerade API-gränser. Autodesk Fusion finns inte i denna Linux-miljö. `fusion_checks/` innehåller separata script för provning i riktig Fusion; körning här har inte verifierat dem.
+**104 tests pass.** They cover mathematics, expressions, persistence, validation, editing dialogs, menu startup and simulated API boundaries. Autodesk Fusion is not available in this Linux environment. `fusion_checks/` contains separate scripts for testing in real Fusion; execution here has not verified them.
 
-## Viktiga användarbeslut
+## Important user decisions
 
-- Arbeta i **main**, inga nya brancher. Användaren sköter Git. Skapa inte commits, pushar eller PR:er utan nytt uppdrag.
-- Ingen bakåtkompatibilitet behövs för gamla Fusion-objekt. Användaren har uttryckligen accepterat nya testfiler/sketcher efter modelländringar.
-- Produkt och GitHub-repo heter **SketchedGears**, tidigare GearSketcher. Repo: <https://github.com/Krillegeddon/SketchedGears>. Lokal arbetsmapp heter fortfarande `/home/krillegeddon/source/GearSketcher`.
-- Addinets installationsmapp är **undermappen `SketchedGears/`**, inte hela repository-roten.
-- Inga User Parameters ska skapas automatiskt. Användaren får själv skapa sådana och skriva deras namn/uttryck i våra inmatningsfält.
-- Alla timing-objekt är numera **helt fristående**. Återinför inte remreferenser i Timing Cogwheel eller objektval i Distance Line.
-- Ingen Custom Graphics, kuggsymbol eller klickbar ikon ska ritas i sketchen. Redigeringen sker via menykommandot.
-- Senaste diskussionen om högre timing-tänder slutade med **behåll standardvärdena**. Ändra inte Tooth Height till 2 mm automatiskt.
-- Användaren kommunicerar på svenska och uppskattar konkreta ändringar, korta svar och att vi fortsätter arbetet utan onödiga bekräftelser.
+- Work in **main**, no new branches. The user manages Git. Do not create commits, pushes or PRs without a new assignment.
+- No backward compatibility is needed for old Fusion objects. The user has explicitly accepted new test files/sketches after model changes.
+- The product and GitHub repository are named **SketchedGears**, formerly GearSketcher. Repository: <https://github.com/Krillegeddon/SketchedGears>. The local working folder is now `/home/krillegeddon/source/SketchedGears` (renamed on 2026-12-02).
+- The add-in installation folder is the **`SketchedGears/` subfolder**, not the entire repository root.
+- No User Parameters should be created automatically. The user may create them and enter their names/expressions in our input fields.
+- All timing objects are now **completely independent**. Do not reintroduce belt references in Timing Cogwheel or object selection in Distance Line.
+- No Custom Graphics, gear symbol or clickable icon should be drawn in the sketch. Editing uses the menu command.
+- The latest discussion about taller timing teeth ended with **keep the defaults**. Do not automatically change Tooth Height to 2 mm.
+- The user communicates in Swedish and appreciates concrete changes, brief replies and continued work without unnecessary confirmations.
 
-## Användargränssnitt
+## User interface
 
-Alla sju kommandon ligger i aktiv 2D-sketch under **Sketch → Create → Sketched Gears →**:
+All seven commands are in the active 2D sketch under **Sketch → Create → Sketched Gears →**:
 
 1. Sketched Cogwheel
 2. Sketched Rack
@@ -40,60 +40,60 @@ Alla sju kommandon ligger i aktiv 2D-sketch under **Sketch → Create → Sketch
 6. Sketched Internal Gear
 7. Edit SketchedGears Object
 
-Distance Line registreras sist för att isolera importfel men placeras uttryckligen direkt efter Timing Cogwheel genom `addCommand(definition, 'SketchedGears_CreateTimingCogwheel', False)`.
+Distance Line is registered last to isolate import errors, but explicitly placed directly after Timing Cogwheel using `addCommand(definition, 'SketchedGears_CreateTimingCogwheel', False)`.
 
-Menyn har ID `SketchedGears_Menu` i `SketchCreatePanel`. Registreringsfunktionerna får dropdownen som sin `panel`-parameter, eftersom både panel och dropdown erbjuder `.controls`. `stop()` avregistrerar kommandon och tar bort undermenyn.
+The menu has ID `SketchedGears_Menu` in `SketchCreatePanel`. Registration functions receive the dropdown as their `panel` parameter, since both panels and dropdowns offer `.controls`. `stop()` unregisters commands and removes the submenu.
 
-Från **0.14.4** har inga Create-dialoger Name-fält. Cogwheel, Rack, Belt, Timing Cogwheel och Internal Gear anropar next_prefix(design) internt när indata läses; det väljer ledigt prefix utifrån befintliga modellparametrar. Native inmatningsmått reserverar prefixet. Distance Line har sedan tidigare inget Name-fält. Editorn har kvar Object-lista och Pick Object; befintlig metadata.name/prefix är interna identiteter, inte användarindata. Backend-API:ernas prefixargument finns kvar för intern säker identifiering och smoke-tester.
+Since **0.14.4**, no Create dialogs have a Name field. Cogwheel, Rack, Belt, Timing Cogwheel and Internal Gear call next_prefix(design) internally when reading inputs; it chooses an unused prefix based on existing model parameters. Native input dimensions reserve the prefix. Distance Line already had no Name field. The editor retains the Object list and Pick Object; existing metadata.name/prefix values are internal identities, not user inputs. Backend API prefix arguments remain for safe internal identification and smoke tests.
 
-104 lokala tester passerar efter ändringen. Ingen ny native Fusion-körning har gjorts. Nytt installationspaket: `dist/SketchedGears-0.14.4.zip`, byggt med `python3 tools/package.py`, utan bytekodscacher. Ingen commit/push/release. Skapa inte om användarens egna gemensamma parametrar eller ändra profilmatematik för denna UI-ändring.
+104 local tests pass after the change. No new native Fusion run has been performed. New installation package: `dist/SketchedGears-0.14.4.zip`, built with `python3 tools/package.py`, without bytecode caches. No commit/push/release. Do not recreate the user's own shared parameters or change profile mathematics for this UI change.
 
-## Funktioner och indata
+## Features and inputs
 
-| Funktion | Geometrival och numeriska indata |
+| Feature | Geometry selection and numeric inputs |
 | --- | --- |
-| Cogwheel | Mittpunkt; teeth, module, fillet, pressure_angle, backlash |
-| Rack | Pitch Line, Start Point på linjen, Back Point; teeth, module, pressure_angle, backlash |
-| Internal Gear | Mittpunkt; teeth, module, fillet, pressure_angle, backlash, back_thickness |
-| Timing Belt | Mittpunkt; teeth, module, thickness, tooth_height |
-| Timing Cogwheel | Mittpunkt; teeth, clearance, module, thickness, tooth_height |
-| Timing Distance Line | Befintlig rak lokal linje; module, belt_teeth, wheel_one_teeth, wheel_two_teeth |
+| Cogwheel | Centre point; teeth, module, fillet, pressure_angle, backlash |
+| Rack | Pitch Line, Start Point on the line, Back Point; teeth, module, pressure_angle, backlash |
+| Internal Gear | Centre point; teeth, module, fillet, pressure_angle, backlash, back_thickness |
+| Timing Belt | Centre point; teeth, module, thickness, tooth_height |
+| Timing Cogwheel | Centre point; teeth, clearance, module, thickness, tooth_height |
+| Timing Distance Line | Existing straight local line; module, belt_teeth, wheel_one_teeth, wheel_two_teeth |
 
-Ordningen ovan för numeriska nycklar är backendens inputordning, inte alltid dialogens synliga ordning. Behåll kopplingen mellan de första shape-parametrarna och respektive `*_INPUT_KEYS`.
+The numeric key order above is the backend input order, not always the dialog's visible order. Preserve the mapping between the first shape parameters and the respective `*_INPUT_KEYS`.
 
-- Cogwheel är ett metriskt, okorrigerat evolventhjul med linjeapproximerade flanker och rotavrundning. 8–128 tänder stöds som konturer. Låga tandantal är inte en garanti mot underskärning/interferens; verktygsgenererad trokoid och profilförskjutning modelleras inte.
-- Pitch Diameter är information, inte indata: `module * teeth`.
-- Rack har **ingen fillet**, varken i dialog eller beräkning. Back Point väljer färdriktning, ryggdjup och sidan motsatt tänderna. Se rack-dokumentet för koordinatramen.
-- Internal Gear är en stel invändig evolventkuggkrans, inte en rem. Vid 20° kräver dess modell minst 34 tänder eftersom tandtoppen ska ligga utanför baskretsen; gränsen varierar med vinkel. Max 128.
-- Timing-systemet är en egen trapetsprofil, inte ett kompatibilitetslöfte för ISO/T5/GT2/HTD och inte avsett att matcha vanliga Cogwheel/Rack/Internal Gear.
+- Cogwheel is a metric, unshifted involute gear with line-approximated flanks and root fillets. 8–128 teeth are supported as contours. Low tooth counts are not a guarantee against undercut/interference; tool-generated trochoids and profile shift are not modelled.
+- Pitch Diameter is information, not an input: `module * teeth`.
+- Rack has **no fillet**, either in the dialog or calculations. Back Point selects travel direction, backing depth and the side opposite the teeth. See the rack document for the coordinate frame.
+- Internal Gear is a rigid internal involute ring gear, not a belt. At 20°, its model requires at least 34 teeth because the tooth tip must lie outside the base circle; the limit varies with angle. Maximum 128.
+- The timing system is a custom trapezoidal profile, not a promise of ISO/T5/GT2/HTD compatibility and not intended to match standard Cogwheel/Rack/Internal Gear.
 
-## Timing-modellen
+## Timing model
 
-Aktuell kod: `belt_geometry.py`, profil-ID `trapezoidal-40-v1`. 8–512 tänder, med ytterligare geometrisk validering.
+Current code: `belt_geometry.py`, profile ID `trapezoidal-40-v1`. 8–512 teeth, with additional geometric validation.
 
-Standard för rem: 64 tänder, Module `5 mm / PI`, Thickness `2 mm`, Tooth Height `1.2 mm`.
-Standard för timing-hjul: 12 tänder, samma modul/tjocklek/tandhöjd, Clearance `0.1 mm`.
+Belt defaults: 64 teeth, Module `5 mm / PI`, Thickness `2 mm`, Tooth Height `1.2 mm`.
+Timing pulley defaults: 12 teeth, same module/thickness/tooth height, Clearance `0.1 mm`.
 
-`5 mm / PI` är cirka **1.59155 mm modul**, vilket ger exakt **5 mm tanddelning**. Modul 2 mm ger cirka 6.283 mm tanddelning. Tandhöjden är oberoende av modulen och skalar inte automatiskt.
+`5 mm / PI` is approximately **1.59155 mm module**, giving exactly **5 mm tooth pitch**. Module 2 mm gives approximately 6.283 mm tooth pitch. Tooth height is independent of module and does not scale automatically.
 
-Med p=πm, N=remtandantal, t=ryggtjocklek och H=tandhöjd:
+With p=πm, N=belt tooth count, t=backing thickness and H=tooth height:
 
-- Utskriftsringens nominella delningsradie `R=mN/2`.
-- Längdbevarande linje antas ligga mitt i remryggen.
-- Rotradie `R−t/2`, tandspetsradie `R−t/2−H`, ytterradie `R+t/2`.
-- Tandbredd vid roten `.53*p`, vid spetsen `.53*p−2H*tan(20°)`.
-- Innesluten flankvinkel 40°, hårdkodad. Ingen Pressure Angle/Backlash/Fillet i timing-dialogerna.
-- Konturen mappas från raka lokala tandkoordinater till en cirkel med vinkeln `x/R`; 20 mastersegment per sektor, sedan native Circular Pattern.
+- Nominal pitch radius of the print ring `R=mN/2`.
+- The length-preserving line is assumed to lie halfway through the backing.
+- Root radius `R−t/2`, tooth tip radius `R−t/2−H`, outer radius `R+t/2`.
+- Tooth width at the root `.53*p`, at the tip `.53*p−2H*tan(20°)`.
+- Included flank angle 40°, hardcoded. No Pressure Angle/Backlash/Fillet in timing dialogs.
+- The contour maps straight local tooth coordinates to a circle with angle `x/R`; 20 master segments per sector, then a native Circular Pattern.
 
-För timing-hjulet används **eget** z och samma profilvärden m,t,H som användaren själv anger. Delningsradie `r=mz/2`, landradie `r−t/2−C`, spårbotten `r−t/2−H−C`. Spårets halvbredder ökas med C. Clearance är nominellt radiellt plus per-sida vid delningslinjen, inte en exakt normaloffset överallt.
+The timing pulley uses its **own** z and the same profile values m,t,H entered by the user. Pitch radius `r=mz/2`, land radius `r−t/2−C`, groove bottom `r−t/2−H−C`. Groove half-widths increase by C. Clearance is nominally radial plus per side at the pitch line, not an exact normal offset everywhere.
 
-**Remtjockleken behövs på hjulet i denna modell**, eftersom t/2 är avståndet mellan delningslinjen och remryggens insida. Den är inte en tjocklek för hjulkroppen. Remmens tandantal behövs däremot inte för hjulprofilen. Ingen beltReference lagras.
+**Belt thickness is needed on the pulley in this model**, because t/2 is the distance between the pitch line and the inside of the backing. It is not a pulley body thickness. The belt tooth count is not needed for the pulley profile. No beltReference is stored.
 
-Vid noll clearance stämmer den virtuellt omböjda remkonturen med hjulet vid samma m,t,H. Detta är matematisk konsistens, inte en verifierad TPU-materialmodell. Den antagna neutrallinjen kan avvika under verklig böjning, töjning och förspänning. Den gamla remmen som böjd kuggstång gav för täta tänder i användarens utskrift och ersattes av detta koncept. Återinför inte en kompensation knuten till ett enda motkugghjul.
+At zero clearance, the virtually rebent belt contour matches the pulley at the same m,t,H. This is mathematical consistency, not a verified TPU material model. The assumed neutral line may differ during actual bending, stretching and pretension. The old bent-rack belt produced overly close teeth in the user's print and was replaced by this concept. Do not reintroduce compensation tied to a single mating pulley.
 
 ## Distance Line
 
-`distance_geometry.py` är API-fri matematik. Indata är modul och tre tandantal, inga objektreferenser. Tjocklek/tandhöjd/clearance påverkar inte nominella delningsmått och finns inte i dialogen.
+`distance_geometry.py` is API-free mathematics. Inputs are module and three tooth counts, without object references. Thickness/tooth height/clearance do not affect nominal pitch dimensions and are absent from the dialog.
 
 ```text
 L = π*m*belt_teeth
@@ -103,80 +103,80 @@ d = abs(r1-r2)
 L(C) = 2*C*sqrt(1-(d/C)^2) + π*(r1+r2) + 2*d*asin(d/C)
 ```
 
-Öppen rem, två hjul, ingen korsning/spännrulle/töjning/förspänning. Kräver konservativt `C >= r1+r2` för icke överlappande delningscirklar. För kort rem avvisas. Åtta Newtonsteg från `C0=(L−π(r1+r2))/2`, derivata `2*sqrt(1-(d/C)^2)`. Exempel m=2 mm, rem64T, hjul12T/24T ger **144.013017 mm** centrumavstånd.
+Open belt, two pulleys, no crossing/idler/stretch/pretension. Conservatively requires `C >= r1+r2` for non-overlapping pitch circles. A belt that is too short is rejected. Eight Newton steps from `C0=(L−π(r1+r2))/2`, derivative `2*sqrt(1-(d/C)^2)`. Example: m=2 mm, belt64T, pulleys12T/24T gives **144.013017 mm** centre distance.
 
-Native persistens: fyra inmatningscirklar + nio solvercirklar (start + åtta steg), alla construction. Solverns lagrade diameter är `.05 cm + .01*C` för att hålla hjälpcirklar små. Linjens aligned-längdmått refererar till slutsteget. Slututtrycket har ett native villkor som blir ogiltigt med nollnämnare om remmen blir för kort. Ingen uppdateringscallback krävs.
+Native persistence: four input circles + nine solver circles (initial value + eight steps), all construction geometry. The solver's stored diameter is `.05 cm + .01*C` to keep helper circles small. The line's aligned length dimension references the final step. The final expression has a native condition that becomes invalid through a zero denominator if the belt becomes too short. No update callback is required.
 
-Linjen får gärna vara construction och dess ändpunkter får vara hjulens centrum. Den måste kunna ändra längd. Fixerad/projicerad linje avvisas. Befintligt drivande aligned-mått återanvänds; befintligt horisontellt/vertikalt ändpunktsmått behöver tas bort först. Vi raderar inte användarens constraints automatiskt.
+The line may be construction geometry and its endpoints may be the pulley centres. It must be free to change length. A fixed/projected line is rejected. An existing driving aligned dimension is reused; an existing horizontal/vertical endpoint dimension must be removed first. We do not delete the user's constraints automatically.
 
-Distance Line kan sedan **0.14.3** redigeras i Edit SketchedGears Object: fyra indata och Centre Distance som information. Den märkta linjen kan väljas med Pick Object/förval. Det går också att köra create-kommandot igen på samma linje. Båda vägarna återanvänder native mått och geometry. Distansattribut från 0.14 utan prefix/name kompletteras vid läsning.
+Since **0.14.3**, Distance Line can be edited in Edit SketchedGears Object: four inputs and Centre Distance as information. The tagged line can be selected with Pick Object/preselection. The create command can also be rerun on the same line. Both paths reuse native dimensions and geometry. Distance attributes from 0.14 without prefix/name are supplemented when read.
 
-## Arkitektur och persistens
+## Architecture and persistence
 
-- `SketchedGears.py`: entrypoint, Cogwheel-dialog, meny och isolerad uppstart/felloggning.
-- `geometry.py`: ParametricShape, evolventmodell, InlineExpressions. Härledda formler expanderas inline eller binds till redan skapade native mått, inte till hundratals User Parameters.
-- `rack_geometry.py`, `internal_geometry.py`, `belt_geometry.py`, `distance_geometry.py`: respektive matematik utan Autodesk-beroende.
-- `fusion_backend.py`: cogwheel/native mått samt `prepare_inputs`.
-- `ring_backend.py`: gemensam radial kontur, delningscirkel, valfri yttercirkel, Circular Pattern; används av internal gear och timing-objekt.
-- `rack_backend.py`: koordinatram, rackprofil och mönster.
-- `timing_backend.py`: tunn fristående adapter till ring-backend. Inga remsökningar/länkar/beroendekontroller finns längre.
-- `distance_backend.py`: linedimension, native solvergraf, separat metadata och stegvis felkontext.
-- `*_command.py`: Fusion-dialoger, selection, validate och execute-event.
-- `sketch_storage.py`: sketchägda inputmått, objektlista, tokenupplösning, uttryck och transaktionell redigering för alla sex objekttyper.
-- `sketch_editor.py`: menybaserad editor, dropdown och Pick Object. Fält skapas en gång och synlighet växlas, för att undvika dubbla native input-ID:n.
-- `local_parameters.py`: InputCodec; `identity.py`: attributgruppens namn.
-- `selection_flow.py`, `constraint_graph.py`: stöd för urval och native geometrirelationer.
+- `SketchedGears.py`: entry point, Cogwheel dialog, menu and isolated startup/error logging.
+- `geometry.py`: ParametricShape, involute model, InlineExpressions. Derived formulas expand inline or bind to previously created native dimensions, not hundreds of User Parameters.
+- `rack_geometry.py`, `internal_geometry.py`, `belt_geometry.py`, `distance_geometry.py`: respective mathematics without Autodesk dependencies.
+- `fusion_backend.py`: cogwheel/native dimensions and `prepare_inputs`.
+- `ring_backend.py`: shared radial contour, pitch circle, optional outer circle, Circular Pattern; used by internal gear and timing objects.
+- `rack_backend.py`: coordinate frame, rack profile and pattern.
+- `timing_backend.py`: thin independent adapter to the ring backend. No belt searches/links/dependency checks remain.
+- `distance_backend.py`: line dimension, native solver graph, separate metadata and step-specific error context.
+- `*_command.py`: Fusion dialogs, selection, validation and execute events.
+- `sketch_storage.py`: sketch-owned input dimensions, object list, token resolution, expressions and transactional editing for all six object types.
+- `sketch_editor.py`: menu-based editor, dropdown and Pick Object. Fields are created once and visibility switched to avoid duplicate native input IDs.
+- `local_parameters.py`: InputCodec; `identity.py`: attribute group name.
+- `selection_flow.py`, `constraint_graph.py`: selection and native geometric relation support.
 
-Fusion använder **cm för längd och radianer för vinklar internt**, även när dialogen visar mm/deg. Lägg alltid in explicita enheter i genererade uttryck.
+Fusion uses **cm for length and radians for angles internally**, even when the dialog displays mm/deg. Always include explicit units in generated expressions.
 
-Varje indata lagras i ett litet construction-cirkeldiametermått. InputCodec har positiv offset `.05*(index+1) cm`; längder scale=1, skalarer/vinklar scale=.01. Skalarreferenser använder round för tandantal. Detta tillåter noll clearance/backlash utan nollstora cirklar. Vinklar kodas via `/ (1 rad)`.
+Each input is stored in a small construction-circle diameter dimension. InputCodec has positive offset `.05*(index+1) cm`; lengths use scale=1, scalars/angles scale=.01. Scalar references use round for tooth count. This allows zero clearance/backlash without zero-size circles. Angles are encoded through `/ (1 rad)`.
 
-Vanliga objekt lagrar JSON på sketchen i attributgruppen `SketchedGears`, storage `sketch-dimensions-v1`, med name/prefix/kind/inputRecords/anchorToken/referenser där det behövs. Native dimensionstokens och parameter-namn sparas. `read_inputs` behåller användaruttrycket så länge det stämmer med måttets levande värde, annars återger det aktuell literal.
+Standard objects store JSON on the sketch in attribute group `SketchedGears`, storage `sketch-dimensions-v1`, with name/prefix/kind/inputRecords/anchorToken/references where needed. Native dimension tokens and parameter names are saved. `read_inputs` preserves the user expression while it matches the dimension's live value, otherwise returning the current literal.
 
-Distance Line lagrar JSON på sketchen under `SketchedGearsTimingDistance`, nyckel UUID, samt en `definition`-tagg på linjen. `objects`/`load_object` exponerar även denna grupp i editorn. Generisk edit använder samma fyra drivande mått, skriver tillbaka till rätt grupp och behåller solver/linjedimension. Ingen dubbelregistrering i normal attributgrupp.
+Distance Line stores JSON on the sketch under `SketchedGearsTimingDistance`, keyed by UUID, plus a `definition` tag on the line. `objects`/`load_object` also expose this group in the editor. Generic editing uses the same four driving dimensions, writes back to the correct group and preserves the solver/line dimension. No duplicate registration in the normal attribute group.
 
-`edit_object` validerar geometrin före `design.modifyParameters`, uppdaterar därefter metadata. Mutation ska göras i execute-event, så Fusion kan rulla tillbaka en misslyckad kommandotransaktion. Cancel och validering ska inte skapa geometri. Konturlinjer/pattern behålls vid ändringar för att minska risken för förlorade Extrude-profiler; detta garanterar inte varje möjlig ändring i Fusion.
+`edit_object` validates geometry before `design.modifyParameters`, then updates metadata. Mutation must happen in the execute event so Fusion can roll back a failed command transaction. Cancel and validation must not create geometry. Contour lines/patterns are retained during changes to reduce the risk of lost Extrude profiles; this does not guarantee every possible change in Fusion.
 
-## Viktig felsökningshistorik
+## Important troubleshooting history
 
-1. `Sketch.is3D` finns inte som antaget. Kontrollera inte planheten genom att återinföra den egenskapen.
-2. Rack gav dubbla point-on-line/coincident-constraints och solverfel. Backend/guards byggdes om; se rack-dokument och native-guard-tester. Lägg inte blint samma constraint på användargeometri igen.
-3. Stor sketch med många objekt blev långsam: användaren rapporterade omkring 40 sekunder för hjul i befintlig sketch, cirka 8 sekunder i ny sketch, och dryga sekunden för separat racksketch. Små objekt betyder inte få native solverberoenden. Dra inte slutsatsen att Python-matematiken är flaskhals utan mätning.
-4. Kuggsymboler/Custom Graphics lämnade även vita spökrutor efter raderade sketcher. All sådan kod/refresh/listeners togs bort; Fusion-omstart rensar gamla transienter. Återinför inte ikoner.
-5. Fusion-loadern hade `__package__` unset. `importlib.import_module('.rack_command', __package__)` gav TypeError. Vanliga `from . import rack_command` fungerar och används nu. Uppstartstester omfattar unset package. Importera inte om till den felaktiga formen.
-6. `ValueError: bad marshal data` uppstod vid laddning av en bytekodscache i Windows. Leverera inte lokala `__pycache__`/`.pyc` till Fusion. `.gitignore` ignorerar dessa. Vi har verifierat källsyntax separat utan att skriva cache.
-7. Distance Line gav `Some input argument is invalid` i **addDiameterDimension för calculation circle 1**. I 0.14.2 flyttades textPoint från cirkelns exakta centrum till `(center.x+diameter, center.y+diameter, 0)`. Lokalt regressionstest kräver label utanför cirkeln. Att denna korrigering löser native felet är **ännu inte bekräftat av användaren**. Feltext innehåller nu steg och full traceback loggas.
-8. Senaste native uppstartsfel efter 0.14.3: `SyntaxError: source code string cannot contain null bytes` vid import av sketch_editor eller dess importer. Samtliga 26 källfiler här undersöktes: inga nullbytes, alla parsar. Vi ändrade inte kod på gissning; rekommenderade ren ominstallation från ZIP. Orsak i Windows-kopian är inte fastställd. Ingen uttrycklig bekräftelse på att ominstallationen löst det har kommit.
+1. `Sketch.is3D` does not exist as assumed. Do not check planarity by reintroducing this property.
+2. Rack caused duplicate point-on-line/coincident constraints and solver errors. Backend/guards were rebuilt; see the rack document and native guard tests. Do not blindly reapply the same constraint to user geometry.
+3. Large sketches with many objects became slow: the user reported around 40 seconds for a gear in an existing sketch, about 8 seconds in a new sketch and just over a second for a separate rack sketch. Small objects do not imply few native solver dependencies. Do not conclude that Python mathematics is the bottleneck without measurement.
+4. Gear symbols/Custom Graphics also left white ghost boxes after sketches were deleted. All such code/refresh/listeners were removed; restarting Fusion clears old transients. Do not reintroduce icons.
+5. The Fusion loader had `__package__` unset. `importlib.import_module('.rack_command', __package__)` caused TypeError. Standard `from . import rack_command` works and is now used. Startup tests cover unset package. Do not revert imports to the incorrect form.
+6. `ValueError: bad marshal data` occurred while loading a bytecode cache on Windows. Do not deliver local `__pycache__`/`.pyc` files to Fusion. `.gitignore` ignores these. Source syntax was checked separately without writing caches.
+7. Distance Line reported `Some input argument is invalid` in **addDiameterDimension for calculation circle 1**. In 0.14.2, textPoint moved from the exact circle centre to `(center.x+diameter, center.y+diameter, 0)`. A local regression test requires the label to be outside the circle. Whether this correction resolves the native error has **not yet been confirmed by the user**. Error text now includes the step and the full traceback is logged.
+8. Latest native startup error after 0.14.3: `SyntaxError: source code string cannot contain null bytes` when importing sketch_editor or its imports. All 26 source files here were examined: no null bytes, all parse. We did not change code based on guesses; a clean reinstall from ZIP was recommended. The cause in the Windows copy is undetermined. No explicit confirmation that reinstalling resolved it has arrived.
 
-Core-importer fångas av entrypoint och visas i modal ruta samt `%TEMP%\SketchedGears-startup.log`. Distance-kommandot importeras/registreras separat sist så fel där inte stoppar övriga kommandon. **Ctrl + Alt + C** öppnar Text Commands i Fusion på Windows; tidigare hänvisning till en View-meny var missvisande.
+Core imports are caught by the entry point and shown in a modal dialog and `%TEMP%\SketchedGears-startup.log`. The Distance command is imported/registered separately last so errors there do not stop the other commands. **Ctrl + Alt + C** opens Text Commands in Fusion on Windows; the earlier reference to a View menu was misleading.
 
-## Installation och artefakter
+## Installation and artifacts
 
-Windows-installation är normalt `%APPDATA%\Autodesk\Autodesk Fusion 360\API\AddIns\SketchedGears`. Mappen ska innehålla `SketchedGears.py`, `SketchedGears.manifest` och övriga paketfiler. Användaren kör Fusion i VMware.
+The Windows installation is normally `%APPDATA%\Autodesk\Autodesk Fusion 360\API\AddIns\SketchedGears`. The folder must contain `SketchedGears.py`, `SketchedGears.manifest` and the other package files. The user runs Fusion in VMware.
 
-Vid vanlig uppdatering kan stop/start av addinet räcka, men Python-moduler kan ligga kvar. Vid startup/import/cachefel: stäng Fusion helt, ersätt installationsmappen med en ren kopia, starta igen. Vid skadad kopia bör filerna extraheras från arkiv i Windows, inte blandas med gamla filer.
+For normal updates, stopping/starting the add-in may suffice, but Python modules can remain loaded. For startup/import/cache errors, close Fusion completely, replace the installation folder with a clean copy and restart. For a damaged copy, extract files from an archive on Windows rather than mixing them with old files.
 
-Tidigare verifierat installationsarkiv: `/tmp/SketchedGears-0.14.3.zip`. Aktuellt arkiv är `dist/SketchedGears-0.14.4.zip`. Det innehåller addin-mappen, inga bytekodscacher; alla arkiverade Python-filer parsades och ZIP CRC verifierades. **/tmp är temporärt**, återskapa arkivet från aktuella källfiler vid behov. Det är ingen GitHub-release. ZIP:en skapades efter senaste kodändringen för edit av Distance Line.
+Previously verified installation archive: `/tmp/SketchedGears-0.14.3.zip`. The current archive is `dist/SketchedGears-0.14.4.zip`. It contains the add-in folder and no bytecode caches; all archived Python files were parsed and ZIP CRC verified. **/tmp is temporary**; recreate the archive from current sources if needed. It is not a GitHub release. The ZIP was created after the latest code change for Distance Line editing.
 
-## Fortsatt provning och nästa session
+## Further testing and next session
 
-- Vänta på nästa uppgift; inget nytt featurearbete eller ny release är beställt genom denna överlämning.
-- Anta inte att senaste versionen startar i användarens Fusion innan den rena installationen bekräftats.
-- Prova senare create/edit av alla objekt, spara/öppna dokument, ändrade egna User Parameters med addinet avstängt, flera objekt i samma sketch och fortsatt fungerande Extrude.
-- Prova särskilt Distance Lines måttplacering, horisontell/vertikal/sned linje, centrum vid linjeändpunkter, generisk edit, inputändringar utan dubbla helpers och för kort rem.
-- `fusion_checks/TimingSmoke/` skapar och redigerar fristående hjul/rem med Extrudes. `DistanceSmoke/` skapar tre linjer utan hjul/rem och ändrar fyra manuellt skapade User Parameters; provar även den generiska editvägen. Script skapar nya osparade dokument.
-- Fysisk passning på timing-systemet måste provas när skrivaren fungerar. Tidigare användarprov av vanliga kugghjul/rack/internal gear och bilder från Fusion är inte bevis för den nya remprofilens mekaniska funktion.
-- `tools/SketchedGearsCleanup/` är ett äldre migrerings-/städscript för äldre User Parameter-baserade modeller, inte normal edit eller installationsreparation.
-- `tools/render_*preview.py` genererar matematiska SVG-bilder, inte bilder av verklig Fusion-geometri.
+- Wait for the next task; this handoff does not request new feature work or a new release.
+- Do not assume the latest version starts in the user's Fusion until the clean installation is confirmed.
+- Later, test create/edit for every object, document saving/opening, changes to custom User Parameters with the add-in disabled, multiple objects in the same sketch and continued Extrude operation.
+- In particular, test Distance Line dimension placement, horizontal/vertical/slanted lines, centres at line endpoints, generic editing, input changes without duplicate helpers and belts that are too short.
+- `fusion_checks/TimingSmoke/` creates and edits independent pulleys/belts with Extrudes. `DistanceSmoke/` creates three lines without pulleys/belts and changes four manually created User Parameters; it also tests the generic editing path. Scripts create new unsaved documents.
+- Physical timing-system fit must be tested when the printer works. Earlier user tests of standard gears/racks/internal gears and Fusion images are not evidence of the new belt profile's mechanical performance.
+- `tools/SketchedGearsCleanup/` is an older migration/cleanup script for older User Parameter-based models, not the normal editor or an installation repair tool.
+- `tools/render_*preview.py` generates mathematical SVG images, not images of actual Fusion geometry.
 
-## Vidare läsning
+## Further reading
 
-- [README och användning](../README.md)
-- [Sketch-local lagring och editor](sketch-local-editor.md)
-- [Timing-matematik och Distance Line](belt-implementation.md)
-- [Vanligt kugghjul](implementation.md)
+- [README and usage](../README.md)
+- [Sketch-local storage and editor](sketch-local-editor.md)
+- [Timing mathematics and Distance Line](belt-implementation.md)
+- [Standard gear](implementation.md)
 - [Rack](rack-implementation.md)
 - [Internal Gear](internal-gear-implementation.md)
-- [API-förstudie](fusion-api-research.md)
+- [API research](fusion-api-research.md)
 
-Denna överlämning och aktuell kod beskriver senaste beslut. Äldre dokumentavsnitt kan återge historiska begränsningar eller tidigare implementationssteg; återställ inte gamla källkopplingar eller ikonlösningar utifrån dem.
+This handoff and the current code describe the latest decisions. Older document sections may reflect historical limitations or earlier implementation steps; do not restore old source links or icon solutions based on them.

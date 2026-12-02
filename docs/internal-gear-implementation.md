@@ -1,53 +1,53 @@
 # Sketched Internal Gear — version 0.9
 
-Kuggkransens geometri gäller fortfarande. Från 0.12 ersätts den separata gamla Belt-funktionen av Timing Belt/Timing Cogwheel; hänvisningar till remmens wrapped-rack-modell nedan beskriver den historiska 0.9-implementationen.
+The ring gear geometry still applies. From 0.12, Timing Belt/Timing Cogwheel replaces the separate old Belt feature; references below to the belt's wrapped-rack model describe the historical 0.9 implementation.
 
-## Omfattning
+## Scope
 
-En stel kuggkrans med invändiga evolventtänder från en mittpunkt i aktiv sketch. Number Of Teeth, Module, Root Fillet Radius, Pressure Angle, Backlash och Back Thickness anges i dialogen. Pitch Diameter visas som information. Samma sex parameterfält som Belt används, men tandflankerna beräknas med en annan modell.
+A rigid ring gear with internal involute teeth, created from a centre point in the active sketch. Number Of Teeth, Module, Root Fillet Radius, Pressure Angle, Backlash and Back Thickness are entered in the dialog. Pitch Diameter is displayed as information. The same six parameter fields as Belt are used, but the tooth flanks are calculated with a different model.
 
-Inga ändringar görs i befintliga skapade objekt. Ringens material extruderas mellan den tandade innerkonturen och yttercirkeln. Mittområdet är också en sluten profil, men är inte kuggkransen.
+Existing objects are not modified. The ring material is extruded between the toothed inner contour and outer circle. The centre region is also a closed profile, but is not the ring gear.
 
-## Modell
+## Model
 
-Metriskt, okorrigerat kugghjul. Längder cm och vinklar radianer internt:
+Metric, unshifted gear. Internal lengths are in cm and angles in radians:
 
-- Delningsdiameter `d = mz`, delningsradie `rp = d/2`.
-- Baskrets `rb = rp cos(α)`.
-- Invändig tandtoppsradie `ra = rp - m`.
-- Invändig rotradie `rf = rp + 1.25m`.
-- Ytterradie `rf + Back Thickness`.
-- Involutfunktion `inv(φ) = tan(φ) - φ`.
-- Tryckvinkel vid en godtycklig radie `φ(r) = acos(rb/r)`.
-- Tandens halvvinkel `h(r) = π/(2z) - backlash/d - inv(α) + inv(φ(r))`.
+- Pitch diameter `d = mz`, pitch radius `rp = d/2`.
+- Base circle `rb = rp cos(α)`.
+- Internal tooth tip radius `ra = rp - m`.
+- Internal root radius `rf = rp + 1.25m`.
+- Outer radius `rf + Back Thickness`.
+- Involute function `inv(φ) = tan(φ) - φ`.
+- Pressure angle at an arbitrary radius `φ(r) = acos(rb/r)`.
+- Tooth half-angle `h(r) = π/(2z) - backlash/d - inv(α) + inv(φ(r))`.
 
-Tecknet framför involutfunktionen är omvänt jämfört med ett utvändigt kugghjul. Tanden blir bredare mot större radie. Vid delningscirkeln blir tandtjockleken `2rp h(rp) = πm/2 - backlash`. Backlash avser denna kuggkrans tandförtunning, inte hela kuggparets spel.
+The sign before the involute function is reversed compared with an external gear. The tooth widens towards larger radii. At the pitch circle, tooth thickness is `2rp h(rp) = πm/2 - backlash`. Backlash means tooth thinning for this ring gear, not the total backlash of the gear pair.
 
-Mastersektorn centreras på 45° för positiva koordinatmått. Vänsterrot till vänstertopp provtas med 12 flanksegment. Sex linjesegment approximerar vardera rotavrundningen och fyra segment tandtoppen. Högerhalvan speglas exakt i y=x. Det blir 42 normala linjesegment per mastersektor. Ett native cirkulärt mönster sluter innerkonturen. Konstruktionens delningscirkel och en vanlig yttercirkel följer modul och tandantal.
+The master sector is centred at 45° to keep coordinate dimensions positive. The left root to left tip is sampled with 12 flank segments. Six line segments approximate each root fillet and four segments the tooth tip. The right half is mirrored exactly in y=x. This gives 42 normal line segments per master sector. A native circular pattern closes the inner contour. The construction pitch circle and a normal outer circle follow module and tooth count.
 
-Rotavrundningen är en tangent cirkel mellan rotkordan och första provtagna flanksegmentet, inte en verktygsgenererad trokoid. Rötter, toppar och flanker approximeras med linjer. Funktionen är ingen certifierad tillverkningsmodell.
+The root fillet is a tangent circle between the root chord and the first sampled flank segment, not a tool-generated trochoid. Roots, tips and flanks are approximated with lines. This feature is not a certified manufacturing model.
 
-## Gränser och kuggpar
+## Limits and gear pairs
 
-Implementationen accepterar bara tandtoppar utanför baskretsen: `rp-m > rp cos(α)`, alltså `z > 2/(1-cos(α))`. Vid 20° innebär det minst 34 tänder; vid 14,5° minst 63. Det finns ingen radiell nödförlängning under baskretsen. Övre sketchgräns är 128 tänder. Positiv modul, rotradie och baksidestjocklek krävs. Dialogen avvisar också för smal topp, överlappande rötter och avrundning som inte ryms.
+The implementation only accepts tooth tips outside the base circle: `rp-m > rp cos(α)`, hence `z > 2/(1-cos(α))`. At 20°, this means at least 34 teeth; at 14.5°, at least 63. There is no radial fallback extension below the base circle. The upper sketch limit is 128 teeth. Positive module, root fillet radius and back thickness are required. The dialog also rejects overly narrow tips, overlapping roots and fillets that do not fit.
 
-Detta är konturvalidering av ett objekt, inte interferenskontroll av ett helt kuggpar. Samma modul och tryckvinkel behövs för motkugghjulet. Nominellt centrumavstånd för okorrigerade hjul är `(d_ring - d_pinion)/2`. Exempel: 64 respektive 24 tänder och modul 1 mm ger 20 mm centrumavstånd. Vid kontakt roterar båda i samma riktning när deras axlar är fasta.
+This validates one object's contour, not interference in a complete gear pair. The mating gear needs the same module and pressure angle. Nominal centre distance for unshifted gears is `(d_ring - d_pinion)/2`. For example, 64 and 24 teeth with module 1 mm give a 20 mm centre distance. In contact, both rotate in the same direction when their axes are fixed.
 
-[KHK:s tekniska information](https://khkgears.net/pdf/internal-tech.pdf) beskriver att tillåtna motkugghjul beror på interferens och tandantal. [KHK:s genomgång av invändiga kugghjul](https://khkgears.us/media/beqhhrye/gear-solutions_khk_internal-ring-gears-design-and-considerations.pdf) skiljer mellan evolvent-, trokoid- och monteringsinterferens. Våra förenklade rotprofiler gör att kataloggränser inte ska tolkas som en garanti för vår modell. Funktionen tar ingen motkugghjulsreferens och kontrollerar därför inte automatiskt dessa parvillkor.
+[KHK's technical information](https://khkgears.net/pdf/internal-tech.pdf) explains that permissible mating gears depend on interference and tooth counts. [KHK's discussion of internal gears](https://khkgears.us/media/beqhhrye/gear-solutions_khk_internal-ring-gears-design-and-considerations.pdf) distinguishes involute, trochoid and assembly interference. Our simplified root profiles mean catalogue limits should not be interpreted as a guarantee for our model. The feature takes no mating gear reference and therefore does not automatically check these pair conditions.
 
-## Kod och beständighet
+## Code and persistence
 
-- `internal_geometry.py`: Autodesk-oberoende matematik och uttrycksgraf.
-- `internal_command.py`: urval, dialog, validering och kommandotransaktion.
-- `internal_backend.py`: adapter till `ring_backend.py`.
-- `ring_backend.py`: gemensamt native skapande för Belt och Internal Gear. Belt behåller sin modell, inmatningar och metadata schema 6. Internal Gear använder schema 7, kind internal-gear.
+- `internal_geometry.py`: Autodesk-independent mathematics and expression graph.
+- `internal_command.py`: selection, dialog, validation and command transaction.
+- `internal_backend.py`: adapter to `ring_backend.py`.
+- `ring_backend.py`: shared native creation for Belt and Internal Gear. Belt retains its model, inputs and metadata schema 6. Internal Gear uses schema 7, kind internal-gear.
 
-Sex User Parameters sparas: teeth, module, fillet, pressure_angle, backlash, back_thickness. Härledda beräkningar expanderas till vanliga dimensionsuttryck, med två hjälppunkter för delade rotberäkningar. Punkter skapas i uttrycksgrafens ordning så att tidigare koordinatmått kan återanvändas och uttrycken hålls korta. Inga parametrar eller konturlinjer behöver raderas och återskapas när ett inmatningsvärde ändras.
+Six User Parameters are saved: teeth, module, fillet, pressure_angle, backlash, back_thickness. Derived calculations expand into standard dimension expressions, with two helper points for shared root calculations. Points are created in expression graph order so earlier coordinate dimensions can be reused and expressions stay short. No parameters or contour lines need to be deleted and recreated when an input changes.
 
-## Verifiering
+## Verification
 
-Lokala tester täcker radier, väggtjocklek, tandtjocklek vid delningscirkeln, korrekt riktning på evolventen, sektorslutning, självskärningar, giltighetsgränser och samma sparade dimensionsuttryck efter ändring av alla sex parametrar.
+Local tests cover radii, wall thickness, tooth thickness at the pitch circle, correct involute direction, sector closure, self-intersections, validity limits and the same saved dimension expressions after changing all six parameters.
 
-Ett separat analytiskt kontaktprov använder en gemensam ingreppslinje för en 64-tänders krans och ett 24-tänders Spur Gear. Testet evaluerar de verkliga flankuttrycken vid flera kontaktpunkter och kontrollerar att hjulens vinkeländringar uppfyller `r_pinion Δθ_pinion = r_ring Δθ_ring`. Det verifierar evolventernas rullrelation; det provar inte fillet-/toppkollisioner över ett helt varv eller fysisk utskrift.
+A separate analytical contact test uses a shared line of action for a 64-tooth ring and a 24-tooth Spur Gear. It evaluates the actual flank expressions at several contact points and checks that angular changes satisfy `r_pinion Δθ_pinion = r_ring Δθ_ring`. This verifies the involutes' rolling relationship; it does not test fillet/tip collisions over a full revolution or physical printing.
 
-`tools/render_internal_preview.py` genererar en visuellt kontrollerad SVG av samma 64/24-konturer vid nominellt centrumavstånd. `fusion_checks/InternalGearSmoke/` skapar ett nytt osparat Fusion-dokument, extruderar ringprofilen och testar volym och feature-status efter ändring av de sex parametrarna. Scriptet är förberett men inte kört här. Native solver och bevarad Extrude-profil behöver fortfarande provas i Fusion.
+`tools/render_internal_preview.py` generates a visually checked SVG of the same 64/24 contours at nominal centre distance. `fusion_checks/InternalGearSmoke/` creates a new unsaved Fusion document, extrudes the ring profile and tests volume and feature status after changing the six parameters. The script is prepared but has not been run here. The native solver and preservation of the Extrude profile still need testing in Fusion.
